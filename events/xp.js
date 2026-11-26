@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder } = require("discord.js");
 const db = require("croxydb");
 const config = require("../config.json");
@@ -71,7 +70,7 @@ module.exports = {
             if (targetChannel && targetChannel.isTextBased()) {
                 const embed = new EmbedBuilder()
                     .setAuthor({
-                        name: `${emoji.kbdOyun} Seviye Atladı!`,
+                        name: `🎮 Seviye Atladı!`,
                         iconURL: message.author.displayAvatarURL({ dynamic: true }),
                     })
                     .setColor(config.successColor || "#57F287")
@@ -80,12 +79,12 @@ module.exports = {
                     )
                     .addFields(
                         {
-                            name: emoji.kbdTac + " Toplam XP",
+                            name: "<:tac:1573708100500721726>" + " Toplam XP",
                             value: `\`${currentXp.toLocaleString()}\``,
                             inline: true,
                         },
                         {
-                            name: emoji.kbdNews + " Yeni Seviye",
+                            name: "📰" + " Yeni Seviye",
                             value: `\`${newLevel}\``,
                             inline: true,
                         },

@@ -1,18 +1,30 @@
-const emoji = require("../emoji.js");
 const { ActivityType, EmbedBuilder } = require('discord.js');
 const db = require('croxydb');
+const config = require('../config.json');
+const { bakim } = require('../function/functions');
+
+// Bot açılış mesajının gönderileceği kanal (config'den de geçirilebilir)
+const ACILIS_KANAL_ID = config.aktif_kanal_id || '1573786066111041546';
 
 module.exports = {
   name: 'ready',
   once: true,
 
   run: async (client) => {
-    console.log(`${client.user.tag} Aktif! ${emoji.kbdOK}`); // Bot aktif olduğunda konsola basılır
+    console.log(`${client.user.tag} Aktif! <a:onay_2:1572348789304332470>`); // Bot aktif olduğunda konsola basılır
 
-    client.user.setPresence({
-      activities: [{ name: "/Yardım", type: ActivityType.Custom }], 
-      status: 'online', 
-    });
+    // Bakım modu açıksa açılışta da dnd görün
+    if (bakim.oku().aktif) {
+      client.user.setPresence({
+        status: 'dnd',
+        activities: [{ name: 'Bakım Modu Aktif', type: ActivityType.Playing }],
+      });
+    } else {
+      client.user.setPresence({
+        activities: [{ name: "/Yardım", type: ActivityType.Custom }],
+        status: 'online',
+      });
+    }
 
     try {
       
@@ -41,18 +53,20 @@ module.exports = {
       };
 
      
-      setRandomActivity();
-      setInterval(() => {
-        Math.random() < 0.5 ? setRandomActivity() : updateActivityWithCounts();
-      }, 10000); 
+      // Bakım modunda activity döndürme, dnd durumunu bozmasın
+      if (!bakim.oku().aktif) {
+        setRandomActivity();
+        setInterval(() => {
+          if (bakim.oku().aktif) return;
+          Math.random() < 0.5 ? setRandomActivity() : updateActivityWithCounts();
+        }, 10000);
+      }
 
       
-      const channelId = '1572199738445537370';
+      const channel = await client.channels.fetch(ACILIS_KANAL_ID).catch(() => null);
 
-      const channel = await client.channels.fetch(channelId);
-
-      if (!channel) {
-        console.error("Kanal bulunamadı.");
+      if (!channel || !channel.isTextBased()) {
+        console.error(`Açılış mesajı kanalı bulunamadı veya yazılamaz: ${ACILIS_KANAL_ID}`);
         return;
       }
 
@@ -69,24 +83,26 @@ module.exports = {
         .setTimestamp()
         .setFooter({ text: 'Bot tarafından gönderildi', iconURL: client.user.displayAvatarURL() });
 
-      await channel.send({ embeds: [startupEmbed] });
+      await channel.send({ embeds: [startupEmbed] }).catch((err) => {
+        console.error('Açılış mesajı gönderilemedi:', err.message);
+      });
 
 
     } catch (error) {
       console.error("Bot hazır olurken bir hata oluştu:", error);
 
       
-      const errorChannelId = '1276899166701752320'; 
-      const errorChannel = await client.channels.fetch(errorChannelId);
+      const errorChannelId = config.hata_kanal_id || '1276899166701752320';
+      const errorChannel = await client.channels.fetch(errorChannelId).catch(() => null);
 
       if (errorChannel) {
         const errorEmbed = new EmbedBuilder()
-          .setTitle(emoji.carpi + " Hata")
+          .setTitle("<:carpi:1573710006044590201>" + " Hata")
           .setDescription(`Bot başlama mesajı gönderilirken bir hata oluştu:\n\`${error.message}\``)
           .setColor("Red")
           .setTimestamp();
 
-        await errorChannel.send({ embeds: [errorEmbed] });
+        await errorChannel.send({ embeds: [errorEmbed] }).catch(() => {});
       }
     }
   }

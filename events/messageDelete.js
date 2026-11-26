@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Events, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const db = require("croxydb");
 
@@ -26,37 +25,20 @@ module.exports = {
       if (!message || !message.guild || message.author?.bot || message.system || !message.content) return;
 
       
-      if (db.has(`modlogK_${message.guild.id}`)) {
-        const kanal = db.get(`modlogK_${message.guild.id}`);
-        if (!kanal) return;
+      // /snipe komutu için silinen mesajları kanal başına sakla (son 10 mesaj)
+      client.snipes = client.snipes || new Map();
+      const snipes = client.snipes.get(message.channel.id) || [];
+      if (snipes.length >= 10) snipes.pop();
+      snipes.unshift({
+        content: message.content,
+        author: message.author,
+        timestamp: message.createdTimestamp
+      });
+      client.snipes.set(message.channel.id, snipes);
 
-        try {
-          const embed = new EmbedBuilder()
-            .setColor("Random")
-            .setDescription(`Yeni bir mesaj silindi!`)
-            .addFields(
-              { name: "**Kullanıcı Tag**", value: message.author?.tag || "Bilinmiyor", inline: false },
-              { name: "**ID**", value: message.author?.id || "Bilinmiyor", inline: false },
-              { name: "**Silinen Mesaj**", value: "```" + (message.content || "Mesaj boştu.") + "```", inline: false },
-              { name: "**Silindiği Zaman**", value: `<t:${Math.floor(Date.now() / 1000)}:R>`, inline: true },
-              { name: "**Kanal**", value: `<#${message.channel.id}>`, inline: true }
-            )
-            .setFooter({ 
-              text: message.guild.name || "Bilinmeyen Sunucu", 
-              iconURL: message.guild.iconURL() || undefined 
-            })
-            .setTimestamp();
+      // Mesaj silme logu artık TEK sistemden geliyor: /log-kur -> mesaj-log_
+      // (Eski /mod-log - modlogK_ blobu kaldırıldı; çift log gönderimi önlendi.)
 
-          const logChannel = client.channels.cache.get(kanal);
-          if (logChannel) {
-            await logChannel.send({ embeds: [embed] }).catch(console.error);
-          }
-        } catch (err) {
-          console.log("Mod log gönderilemedi:", err);
-        }
-      }
-
-       
       if (message.mentions?.users?.size > 0) {
         const mentionedUsers = message.mentions.users.filter(user => 
           user && !user.bot && user.id !== message.author?.id && !db.get(`etiketKapat_${user.id}`)
@@ -77,10 +59,10 @@ module.exports = {
               .setTitle("Etiketlenip Sonra Silinen Mesaj")
               .setDescription(`${message.author} adlı kullanıcı sizi etiketlediği bir mesajı sildi.`)
               .addFields(
-                { name: emoji.kbdNews + " Silinen Mesaj", value: messageContent || "*Mesaj boştu*", inline: false },
-                { name: emoji.kbdNews + " Kanal", value: `<#${message.channel.id}>`, inline: true },
-                { name: emoji.kbdSaat + " Yazılma Zamanı", value: `<t:${Math.floor(message.createdTimestamp / 1000)}:F>`, inline: true },
-                { name: emoji.kbdNews + " Silinme Zamanı", value: `<t:${Math.floor(Date.now() / 1000)}:R>`, inline: true }
+                { name: "📰" + " Silinen Mesaj", value: messageContent || "*Mesaj boştu*", inline: false },
+                { name: "📰" + " Kanal", value: `<#${message.channel.id}>`, inline: true },
+                { name: "⏰" + " Yazılma Zamanı", value: `<t:${Math.floor(message.createdTimestamp / 1000)}:F>`, inline: true },
+                { name: "📰" + " Silinme Zamanı", value: `<t:${Math.floor(Date.now() / 1000)}:R>`, inline: true }
               )
               .setFooter({
                 text: message.guild?.name || "Bilinmeyen Sunucu",

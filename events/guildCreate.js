@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const {
   EmbedBuilder,
   ActionRowBuilder,
@@ -42,7 +41,7 @@ module.exports = {
 
       // === 2. DM MESAJI SUNUCU SAHİBİNE ===
       const dmEmbed = new EmbedBuilder()
-        .setTitle(`${emoji.tik} ${client.user.username} Hizmete Hazır!`)
+        .setTitle(`<a:onay_2:1572348789304332470> ${client.user.username} Hizmete Hazır!`)
         .setDescription(
           `Selam, beni **${guild.name}** adlı sunucuya ekledin!\n\nHerhangi bir konuda destek almak istersen, aşağıdaki butona tıklayarak destek sunucumuza ulaşabilirsin.\n\n> Bu mesajı sadece sen alıyorsun çünkü sunucu sahibisin. Seviliyorsun, byy :)`
         )
@@ -53,7 +52,7 @@ module.exports = {
       const row = destekURL
         ? new ActionRowBuilder().addComponents(
             new ButtonBuilder()
-              .setLabel(emoji.kbdOyun + " Destek Sunucusu")
+              .setLabel("<:oyun:1573710158490767503>" + " Destek Sunucusu")
               .setStyle(ButtonStyle.Link)
               .setURL(destekURL)
           )

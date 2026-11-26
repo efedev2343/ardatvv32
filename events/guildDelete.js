@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { 
   Events, 
   EmbedBuilder, 
@@ -40,7 +39,7 @@ Sunucu Sayısı: ${client.guilds.cache.size}`)
     // === 2. Sunucu Sahibine DM ===
     if (owner) {
       const dmEmbed = new EmbedBuilder()
-        .setTitle(`${emoji.kbdOyun} ${client.user.username} Sunucudan Atıldı`)
+        .setTitle(`<:oyun:1573710158490767503> ${client.user.username} Sunucudan Atıldı`)
         .setDescription(`Selam, beni **${guild.name}** adlı sunucudan çıkardın ya da attınız. Eğer yanlışlıkla olduysa tekrar ekleyebilirsin.\n\nDestek istersen aşağıdan ulaşabilirsin.\n\n> Bu mesajı sadece sen alıyorsun çünkü sunucu sahibisin.`)
         .setImage(client.user.displayAvatarURL({ dynamic: true, size: 1024 }))
         .setColor("#2B2D31");
@@ -49,7 +48,7 @@ Sunucu Sayısı: ${client.guilds.cache.size}`)
       const row = destekURL
         ? new ActionRowBuilder().addComponents(
             new ButtonBuilder()
-              .setLabel(emoji.kbdOyun + " Destek Sunucusu")
+              .setLabel("<:oyun:1573710158490767503>" + " Destek Sunucusu")
               .setStyle(ButtonStyle.Link)
               .setURL(destekURL)
           )

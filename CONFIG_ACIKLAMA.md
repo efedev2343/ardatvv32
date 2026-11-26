@@ -29,7 +29,9 @@
 | `footer` | Embed alt bilgilerinde görünen metin/bot adı. |
 | `webhookURL` | Log ve shard bildirimlerinin gönderildiği webhook URL. Gizli tutun. |
 | `clientId` | Slash komutlarını kaydetmek için kullanılan uygulama ID. |
-| `guildId` | Slash komutlarının **ek olarak** anında kaydedileceği sunucu ID (opsiyonel). Komutlar her zaman global kaydedilir; bot hangi sunucuya eklenirse eklensin çalışır. Bu alan doluysa o sunucuda komutlar anında görünür. |
+| `guildId` | Slash komutları **sadece global** kaydedilir (tüm sunucularda çalışır). Açılışta botun bulunduğu **tüm sunuculardaki** eski guild komut kayıtları otomatik temizlenir; bu alan doluysa o sunucu da temizliğe eklenir. Böylece aynı komut iki kez görünmez. |
+| `aktif_kanal_id` | Bot açılışta "Bot Aktif" mesajının gönderileceği kanal ID. Boşsa `1573786066111041546` kullanılır. |
+| `hata_kanal_id` | Açılış mesajı gönderilemezse hata embed'inin gideceği kanal ID. Boşsa varsayılan kanal kullanılır. |
 
 ## Notlar
 

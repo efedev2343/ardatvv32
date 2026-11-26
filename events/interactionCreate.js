@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Collection, ButtonStyle, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, ChannelType, PermissionsBitField, Events } = require("discord.js");
 const Discord = require("discord.js");
 const db = require("croxydb");
@@ -9,7 +8,7 @@ const os = require("os");
 const fs = require("fs");
 const path = require("path");
 const KARALISTE_JSON_PATH = path.join(__dirname, "..", "karaliste.json");
-const { createButton, deleteMessageButton } = require("../function/functions");
+const { createButton, deleteMessageButton, bakim } = require("../function/functions");
 
 module.exports = {
   name: Events.InteractionCreate,
@@ -27,28 +26,28 @@ module.exports = {
         if (typeof cmd?.autocomplete === "function") {
           await cmd.autocomplete(interaction);
         } else {
-          await interaction.respond([]);
+          await interaction.respond([]).catch(() => {});
         }
       } catch (err) {
         console.error("Autocomplete hatası:", err);
-        try { await interaction.respond([]); } catch { /* zaten yanıtlandı */ }
+        try { await interaction.respond([]).catch(() => {}); } catch { /* zaten yanıtlandı */ }
       }
       return;
     }
 
 
-    const bakimModu = db.get("bakim_modu"); 
-    const kullaniciID = interaction.user.id; 
-    const BAKIM_IZIN_VERILEN_IDLER = config.sahip ? [config.sahip] : [];
-    const isUserAllowed = BAKIM_IZIN_VERILEN_IDLER.includes(kullaniciID);
+    const bakimDurumu = bakim.oku();
+    const isUserAllowed = bakim.yetkiliMi(interaction.user.id);
 
-    if (bakimModu && !isUserAllowed) {
+    if (bakimDurumu.aktif && !isUserAllowed) {
+      console.log(`[bakim] Engellendi: ${interaction.user.tag} (${interaction.user.id}) | komut: ${interaction.commandName || interaction.customId || '-'} | sahip: ${bakim.sahipId() || 'BOS'} | acan: ${bakimDurumu.acan || '-'}`);
       try {
         if (interaction.isRepliable()) {
-          return interaction.reply({
-            content: emoji.carpi + " **Bu bot şu anda bakım modunda!** Lütfen daha sonra tekrar deneyin.",
+          const sebep = bakimDurumu.sebep ? `\n**Sebep:** ${bakimDurumu.sebep}` : "";
+          return await interaction.reply({
+            content: "<:carpi:1573710006044590201> **Bu bot şu anda bakım modunda!** Lütfen daha sonra tekrar deneyin." + sebep,
             ephemeral: true,
-          });
+          }).catch(() => {});
         }
       } catch (error) {
         console.error("Bakım modu hatası:", error);
@@ -69,10 +68,10 @@ module.exports = {
 
     const karaListede = karaliste.find(u => u.id === interaction.user.id);
     if (karaListede) {
-      return interaction.reply({
-        content: `${emoji.carpi} **Kara Listedesiniz!** Botu kullanmanız engellenmiş.\n**Sebep:** ${karaListede.sebep || "Sebep belirtilmemiş."}`,
+      return await interaction.reply({
+        content: `<:carpi:1573710006044590201> **Kara Listedesiniz!** Botu kullanmanız engellenmiş.\n**Sebep:** ${karaListede.sebep || "Sebep belirtilmemiş."}`,
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
         const guildId = interaction.guild.id;
@@ -80,7 +79,7 @@ module.exports = {
 
         if (interaction.customId === 'truth' || interaction.customId === 'dare') {
             if (interaction.user.id !== selectedPlayerId) {
-                return interaction.reply({ content: "Bu seçim sana ait değil!", ephemeral: true });
+                return await interaction.reply({ content: "Bu seçim sana ait değil!", ephemeral: true }).catch(() => {});
             }
 
             let content;
@@ -94,13 +93,13 @@ module.exports = {
                 content = `Cesaret görevi: ${dareTask}`;
             }
 
-            await interaction.reply({ content, ephemeral: false });
+            await interaction.reply({ content, ephemeral: false }).catch(() => {});
 
             setTimeout(async () => {
                 const replayButton = new ButtonBuilder()
                     .setCustomId('replay')
                     .setLabel('Oyunu Tekrar Başlat')
-                    .setEmoji(emoji.kbdDiscordLink)
+                    .setEmoji("<:link:1573709734693961859>")
                     .setStyle(ButtonStyle.Success);
 
                 const replayEmbed = new EmbedBuilder()
@@ -112,26 +111,26 @@ module.exports = {
                 const replayRow = new ActionRowBuilder()
                     .addComponents(replayButton);
 
-                await interaction.followUp({ embeds: [replayEmbed], components: [replayRow] });
+                await interaction.followUp({ embeds: [replayEmbed], components: [replayRow] }).catch(() => {});
             }, 10000);
         } else if (interaction.customId === 'replay') {
-            await interaction.reply({ content: "Oyun yeniden başlatılıyor...", ephemeral: true });
+            await interaction.reply({ content: "Oyun yeniden başlatılıyor...", ephemeral: true }).catch(() => {});
 
             if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
-                return interaction.followUp({ content: emoji.carpi + " | Bu komutu kullanma yetkiniz yok!", ephemeral: true });
+                return await interaction.followUp({ content: "<:carpi:1573710006044590201>" + " | Bu komutu kullanma yetkiniz yok!", ephemeral: true }).catch(() => {});
             }
 
             const startEmbed = new EmbedBuilder()
-                .setTitle(emoji.kbdOyun + " Doğruluk Cesaret Oyunu " + emoji.kbdOyun)
-                .setDescription("Oyun 10 Saniye İçinde Başlıyor...\n\nNasıl Oynanır?\n• Bu oyunu bilmeyen bence Discord'u kapatıp hava almaya çıksın.\n• Her neyse, katılımcılar aşağıdaki :bell: tepkisine tıklasın.\n\n**Not: Oyunun başlaması için en az iki oyuncu gereklidir.**")
+                .setTitle("<:oyun:1573710158490767503>" + " Doğruluk Cesaret Oyunu " + "<:oyun:1573710158490767503>")
+                .setDescription("Oyun 10 Saniye İçinde Başlıyor...\n\nNasıl Oynanır?\n• Bu oyunu bilmeyen bence Discord'u kapatıp hava almaya çıksın.\n• Her neyse, katılımcılar aşağıdaki <a:bildirim:1573708365920469072> tepkisine tıklasın.\n\n**Not: Oyunun başlaması için en az iki oyuncu gereklidir.**")
                 .setColor("Random")
                 .setTimestamp();
 
             const startMessage = await interaction.followUp({ embeds: [startEmbed], fetchReply: true });
 
-            await startMessage.react(emoji.kbdZil);
+            await startMessage.react("<a:bildirim:1573708365920469072>").catch(() => {});
 
-            const filter = (reaction, user) => reaction.emoji.name === emoji.kbdZil && !user.bot;
+            const filter = (reaction, user) => reaction.emoji.name === "bildirim" && !user.bot;
             const collector = startMessage.createReactionCollector({ filter, time: 10000 });
 
             collector.on('end', async collected => {
@@ -142,25 +141,24 @@ module.exports = {
                         .setDescription("Kimse basmadı:(")
                         .setColor("Random")
                         .setTimestamp();
-                    return interaction.followUp({ embeds: [zeroPlayer] });
+                    return await interaction.followUp({ embeds: [zeroPlayer] }).catch(() => {});
                 }
                 if (players.size < 2) {
                     const notEnoughPlayersEmbed = new EmbedBuilder()
-                        .setTitle(emoji.carpi + " Yetersiz Katılımcı")
+                        .setTitle("<:carpi:1573710006044590201>" + " Yetersiz Katılımcı")
                         .setDescription("Bu oyun en az 2 kişi ile oynanabilir.")
                         .setColor("Random")
                         .setTimestamp();
-                    return interaction.followUp({ embeds: [notEnoughPlayersEmbed] });
+                    return await interaction.followUp({ embeds: [notEnoughPlayersEmbed] }).catch(() => {});
                 }
 
                 const playerIds = players.map(user => user.id);
 
                 const spinningEmbed = new EmbedBuilder()
                     .setTitle("Şişe Çevriliyor...")
-                    .setImage("https://media.giphy.com/media/3o7aD2saalBwwftBIY/giphy.gif")
                     .setColor("Random")
                     .setTimestamp();
-                await interaction.followUp({ embeds: [spinningEmbed] });
+                await interaction.followUp({ embeds: [spinningEmbed] }).catch(() => {});
 
                 setTimeout(async () => {
                     const randomPlayerIndex = Math.floor(Math.random() * playerIds.length);
@@ -187,7 +185,7 @@ module.exports = {
                     const row = new ActionRowBuilder()
                         .addComponents(truthButton, dareButton);
 
-                    await interaction.followUp({ embeds: [truthOrDareEmbed], components: [row] });
+                    await interaction.followUp({ embeds: [truthOrDareEmbed], components: [row] }).catch(() => {});
                 }, 10000);
             });
         }
@@ -197,10 +195,10 @@ module.exports = {
     const msgId = interaction.message.id;
     const cekilisData = db.get(`cekilis_${msgId}`);
     if (!cekilisData) {
-      return interaction.reply({ content: emoji.carpi + " | Bu çekiliş artık aktif değil veya süresi dolmuş!", ephemeral: true });
+      return await interaction.reply({ content: "<:carpi:1573710006044590201>" + " | Bu çekiliş artık aktif değil veya süresi dolmuş!", ephemeral: true }).catch(() => {});
     }
     if (cekilisData.katılımcılar.includes(interaction.user.id)) {
-      return interaction.reply({ content: emoji.carpi + " | Zaten bu çekilişe katıldın!", ephemeral: true });
+      return await interaction.reply({ content: "<:carpi:1573710006044590201>" + " | Zaten bu çekilişe katıldın!", ephemeral: true }).catch(() => {});
     }
 
     cekilisData.katılımcılar.push(interaction.user.id);
@@ -209,7 +207,7 @@ module.exports = {
     const bitişZamanıFormat = `<t:${Math.floor(cekilisData.bitişZamanı / 1000)}:R>`;
 
     const embed = new EmbedBuilder()
-      .setTitle(emoji.kbdOyun + " Yeni Çekiliş!")
+      .setTitle("<:oyun:1573710158490767503>" + " Yeni Çekiliş!")
       .setDescription(
         `
         **Ödül:** ${cekilisData.ödül}
@@ -229,7 +227,7 @@ module.exports = {
       })
       .setTimestamp();
 
-    await interaction.update({ embeds: [embed] });
+    await interaction.update({ embeds: [embed] }).catch(() => {});
   }
 
   if(interaction.isChatInputCommand()) {
@@ -243,7 +241,7 @@ module.exports = {
 
     if (!cmd) {
       try {
-        await interaction.reply({ content: "Bu komut bulunamadı.", ephemeral: true });
+        await interaction.reply({ content: "Bu komut bulunamadı.", ephemeral: true }).catch(() => {});
       } catch { /* süresi dolmuş interaction */ }
       return;
     }
@@ -262,13 +260,12 @@ module.exports = {
       const hataMesaji = "Bu komut çalıştırılırken bir hata oluştu. Lütfen tekrar deneyin.";
       try {
         if (interaction.deferred || interaction.replied) {
-          await interaction.followUp({ content: hataMesaji, ephemeral: true });
+          await interaction.followUp({ content: hataMesaji, ephemeral: true }).catch(() => {});
         } else if (interaction.isRepliable()) {
-          await interaction.reply({ content: hataMesaji, ephemeral: true });
+          await interaction.reply({ content: hataMesaji, ephemeral: true }).catch(() => {});
         }
       } catch { /* 10062 / 40060 */ }
     }
-
 
 
   }
@@ -326,11 +323,11 @@ module.exports = {
        new Discord.ButtonBuilder()
          .setCustomId(`ticketClose_everyone`)
          .setLabel('Destek kapatılsın.')
-         .setEmoji(emoji.kbdKilit)
+         .setEmoji("<:kilit:1573706901051539476>")
          .setStyle(Discord.ButtonStyle.Secondary),
      );
      
-      interaction.reply({ content: `:white_check_mark: **|** Senin için bir tane destek kanalı ${channel} oluşturldu.`, ephemeral: true })
+      await interaction.reply({ content: `:white_check_mark: **|** Senin için bir tane destek kanalı ${channel} oluşturldu.`, ephemeral: true }).catch(() => {})
     
       db.set(`ticketChannelUser_${interaction.guild.id}${channel.id}`, { user: interaction.user.id })
       db.set(`ticketUser_${interaction.user.id}${interaction.guild.id}`, { whOpen: interaction.user.id, date: Date.now() })
@@ -362,7 +359,7 @@ if(interaction.customId === 'giriscikis'){
       const date = new EmbedBuilder()
       .setDescription(`:x: | Bu sistem <t:${parseInt(sayacmessageDate.date / 1000)}:R> önce açılmış!`)
   
-  return interaction.reply({ embeds: [date], ephemeral: true })
+  return await interaction.reply({ embeds: [date], ephemeral: true }).catch(() => {})
   }
 
   const row1 = new Discord.ActionRowBuilder()
@@ -400,7 +397,7 @@ if(interaction.customId === 'giriscikis'){
   db.set(`sayacmessageDate_${interaction.guild.id}`, { date: Date.now() })
   db.set(`sayacmessage_${interaction.guild.id}`, { joinMsg: reJoinMsg,  leaveMsg: reLeaveMsg })
 
-  return interaction.update({ embeds: [embed], components: [row1] })
+  return await interaction.update({ embeds: [embed], components: [row1] }).catch(() => {})
 
 
   }
@@ -413,14 +410,13 @@ if(interaction.customId === 'giriscikis'){
     if(interaction.customId === "rol_everyone") {
         if(!interaction.member.roles.cache.has(butonrol)) { 
         interaction.member.roles.add(butonrol)
-      interaction.reply({content: ":white_check_mark: | Rol Başarıyla Verildi!", ephemeral: true})
+      await interaction.reply({content: ":white_check_mark: | Rol Başarıyla Verildi!", ephemeral: true}).catch(() => {})
        } else {
          
         interaction.member.roles.remove(butonrol)
-      interaction.reply({content: ":x: | Rol Başarıyla Alındı!", ephemeral: true})
+      await interaction.reply({content: ":x: | Rol Başarıyla Alındı!", ephemeral: true}).catch(() => {})
     }
       }
-
 
 
         if (!interaction.isButton()) return;
@@ -429,48 +425,48 @@ if(interaction.customId === 'giriscikis'){
           .addComponents(
               new Discord.ButtonBuilder()
               .setStyle(Discord.ButtonStyle.Primary)
-              .setEmoji(emoji.kbdCalisma)
+              .setEmoji("<:dev:1572351739561119744>")
               .setLabel("Moderasyon")
               .setDisabled(true)
               .setCustomId("moderasyon_"+interaction.user.id),
               new Discord.ButtonBuilder()
               .setLabel("Kayıt")
               .setStyle(Discord.ButtonStyle.Primary)
-              .setEmoji(emoji.kbdNews)
+              .setEmoji("📰")
               .setCustomId("kayıt_"+interaction.user.id),
         
             new Discord.ButtonBuilder()
             .setLabel("Kullanıcı")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdUser)
+            .setEmoji("<:uye:1573466419541180436>")
             .setCustomId("kullanıcı_"+interaction.user.id),
             new Discord.ButtonBuilder()
             .setLabel("Sistemler")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdCalisma)
+            .setEmoji("<:dev:1572351739561119744>")
             .setCustomId("sistemler_"+interaction.user.id))
             const row2 = new Discord.ActionRowBuilder()
       .addComponents(
             new Discord.ButtonBuilder()
             .setLabel("Koruma")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdKilit)
+            .setEmoji("<:kilit:1573706901051539476>")
             .setCustomId("korumasystem_"+interaction.user.id),
         new Discord.ButtonBuilder()
         .setStyle(Discord.ButtonStyle.Primary)
         .setLabel("Geri")
-        .setEmoji(emoji.kbdDiscordLink)
+        .setEmoji("<:link:1573709734693961859>")
         .setDisabled(true)
         .setCustomId("geri_"),
         new Discord.ButtonBuilder()
         .setLabel("Ana Sayfa")
         .setStyle(Discord.ButtonStyle.Success)
-        .setEmoji(emoji.kbdServer)
+        .setEmoji("🖥️")
         .setCustomId("anasayfa_"+interaction.user.id),
         new Discord.ButtonBuilder()
         .setStyle(Discord.ButtonStyle.Primary)
         .setLabel("İleri")
-        .setEmoji(emoji.kbdDiscordLink)
+        .setEmoji("<:link:1573709734693961859>")
         .setCustomId("ileri_"+interaction.user.id),
         new Discord.ButtonBuilder()
         .setEmoji("1039607063443161158")
@@ -502,7 +498,7 @@ if(interaction.customId === 'giriscikis'){
         { name: "**> /untimeout**", value: `>  **Belirlenen kullanıcının timeoutunu kaldırır.**`, inline: true  },
                   )
           .setColor("Random")
-            interaction.update({embeds: [embed], components: [kayıt, row2]})
+            await interaction.update({embeds: [embed], components: [kayıt, row2]}).catch(() => {})
         }
       
         if (!interaction.isButton()) return;
@@ -511,48 +507,48 @@ if(interaction.customId === 'giriscikis'){
           .addComponents(
               new Discord.ButtonBuilder()
               .setStyle(Discord.ButtonStyle.Primary)
-              .setEmoji(emoji.kbdCalisma)
+              .setEmoji("<:dev:1572351739561119744>")
               .setLabel("Moderasyon")
               .setDisabled(false)
               .setCustomId("moderasyon_"+interaction.user.id),
               new Discord.ButtonBuilder()
               .setLabel("Kayıt")
               .setStyle(Discord.ButtonStyle.Primary)
-              .setEmoji(emoji.kbdNews)
+              .setEmoji("📰")
               .setCustomId("kayıt_"+interaction.user.id),
         
             new Discord.ButtonBuilder()
             .setLabel("Kullanıcı")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdUser)
+            .setEmoji("<:uye:1573466419541180436>")
             .setCustomId("kullanıcı_"+interaction.user.id),
             new Discord.ButtonBuilder()
             .setLabel("Sistemler")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdCalisma)
+            .setEmoji("<:dev:1572351739561119744>")
             .setCustomId("sistemler_"+interaction.user.id))
             const row2 = new Discord.ActionRowBuilder()
       .addComponents(
             new Discord.ButtonBuilder()
             .setLabel("Koruma")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdKilit)
+            .setEmoji("<:kilit:1573706901051539476>")
             .setCustomId("korumasystem_"+interaction.user.id),
         new Discord.ButtonBuilder()
         .setStyle(Discord.ButtonStyle.Primary)
         .setLabel("Geri")
-        .setEmoji(emoji.kbdDiscordLink)
+        .setEmoji("<:link:1573709734693961859>")
         .setDisabled(false)
         .setCustomId("geri_"),
         new Discord.ButtonBuilder()
         .setLabel("Ana Sayfa")
         .setStyle(Discord.ButtonStyle.Success)
-        .setEmoji(emoji.kbdServer)
+        .setEmoji("🖥️")
         .setCustomId("anasayfa_"+interaction.user.id),
         new Discord.ButtonBuilder()
         .setStyle(Discord.ButtonStyle.Primary)
         .setLabel("İleri")
-        .setEmoji(emoji.kbdDiscordLink)
+        .setEmoji("<:link:1573709734693961859>")
         .setDisabled(true)
         .setCustomId("ileri_"+interaction.user.id),
         new Discord.ButtonBuilder()
@@ -578,7 +574,6 @@ if(interaction.customId === 'giriscikis'){
         { name: "**>  /level-kaldır**", value: `>  **Belirtilen kullanıcıdan belirtilen miktarda level alır!**`, inline: true  },
         { name: "**>  /yavaş-mod**", value: `>  **Yavaş modu ayarlarsın!**`, inline: true  },
         { name: "**>  /sunucu-kur**", value: `>  **Otomatik sunucu kurar!**`, inline: true  },
-        { name: "**>  /mod-log**", value: `>  **Moderasyon Logunu ayarlarsın!**`, inline: true  },
         { name: "**>  /mute**", value: `>  **Kullanıcıyı susturusun!**`, inline: true  },
         { name: "**>  /uyarı**", value: `>  **Kullanıcıyı uyarırsın!**`, inline: true  },
         { name: "**>  /yasaklı-kelime | /yasaklı-kelime-kapat**", value: `>  **Yasaklı Kelimeyi ayarlarsın!**`, inline: true  },
@@ -586,7 +581,7 @@ if(interaction.customId === 'giriscikis'){
         { name: "**>  /yaz**", value: `>  **Bir modal ekranı ile yazılan şey mesaj olarak yazılır!**`, inline: true  },    
       )
       .setColor("Random")
-            interaction.update({embeds: [embed], components: [kayıt23, row2]})
+            await interaction.update({embeds: [embed], components: [kayıt23, row2]}).catch(() => {})
         }
       
         if (!interaction.isButton()) return;
@@ -595,48 +590,48 @@ if(interaction.customId === 'giriscikis'){
           .addComponents(
               new Discord.ButtonBuilder()
               .setStyle(Discord.ButtonStyle.Primary)
-              .setEmoji(emoji.kbdCalisma)
+              .setEmoji("<:dev:1572351739561119744>")
               .setLabel("Moderasyon")
               .setDisabled(true)
               .setCustomId("moderasyon_"+interaction.user.id),
               new Discord.ButtonBuilder()
               .setLabel("Kayıt")
               .setStyle(Discord.ButtonStyle.Primary)
-              .setEmoji(emoji.kbdNews)
+              .setEmoji("📰")
               .setCustomId("kayıt_"+interaction.user.id),
         
             new Discord.ButtonBuilder()
             .setLabel("Kullanıcı")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdUser)
+            .setEmoji("<:uye:1573466419541180436>")
             .setCustomId("kullanıcı_"+interaction.user.id),
             new Discord.ButtonBuilder()
             .setLabel("Sistemler")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdCalisma)
+            .setEmoji("<:dev:1572351739561119744>")
             .setCustomId("sistemler_"+interaction.user.id))
             const row2 = new Discord.ActionRowBuilder()
       .addComponents(
             new Discord.ButtonBuilder()
             .setLabel("Koruma")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdKilit)
+            .setEmoji("<:kilit:1573706901051539476>")
             .setCustomId("korumasystem_"+interaction.user.id),
         new Discord.ButtonBuilder()
         .setStyle(Discord.ButtonStyle.Primary)
         .setLabel("Geri")
-        .setEmoji(emoji.kbdDiscordLink)
+        .setEmoji("<:link:1573709734693961859>")
         .setDisabled(true)
         .setCustomId("geri_"),
         new Discord.ButtonBuilder()
         .setLabel("Ana Sayfa")
         .setStyle(Discord.ButtonStyle.Success)
-        .setEmoji(emoji.kbdServer)
+        .setEmoji("🖥️")
         .setCustomId("anasayfa_"+interaction.user.id),
         new Discord.ButtonBuilder()
         .setStyle(Discord.ButtonStyle.Primary)
         .setLabel("İleri")
-        .setEmoji(emoji.kbdDiscordLink)
+        .setEmoji("<:link:1573709734693961859>")
         .setCustomId("ileri_"+interaction.user.id),
         new Discord.ButtonBuilder()
         .setEmoji("1039607063443161158")
@@ -668,7 +663,7 @@ if(interaction.customId === 'giriscikis'){
         { name: "**> /untimeout**", value: `>  **Belirlenen kullanıcının timeoutunu kaldırır.**`, inline: true  },
               )
       .setColor("Random")
-            interaction.update({embeds: [embed], components: [kayıt23, row2]})
+            await interaction.update({embeds: [embed], components: [kayıt23, row2]}).catch(() => {})
         }
       
         if (!interaction.isButton()) return;
@@ -677,49 +672,49 @@ if(interaction.customId === 'giriscikis'){
           .addComponents(
               new Discord.ButtonBuilder()
               .setStyle(Discord.ButtonStyle.Primary)
-              .setEmoji(emoji.kbdCalisma)
+              .setEmoji("<:dev:1572351739561119744>")
               .setLabel("Moderasyon")
               .setDisabled(false)
               .setCustomId("moderasyon_"+interaction.user.id),
               new Discord.ButtonBuilder()
               .setLabel("Kayıt")
               .setStyle(Discord.ButtonStyle.Primary)
-              .setEmoji(emoji.kbdNews)
+              .setEmoji("📰")
               .setDisabled(true)
               .setCustomId("kayıt_"+interaction.user.id),
         
             new Discord.ButtonBuilder()
             .setLabel("Kullanıcı")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdUser)
+            .setEmoji("<:uye:1573466419541180436>")
             .setCustomId("kullanıcı_"+interaction.user.id),
             new Discord.ButtonBuilder()
             .setLabel("Sistemler")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdCalisma)
+            .setEmoji("<:dev:1572351739561119744>")
             .setCustomId("sistemler_"+interaction.user.id))
             const row2 = new Discord.ActionRowBuilder()
       .addComponents(
             new Discord.ButtonBuilder()
             .setLabel("Koruma")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdKilit)
+            .setEmoji("<:kilit:1573706901051539476>")
             .setCustomId("korumasystem_"+interaction.user.id),
         new Discord.ButtonBuilder()
         .setStyle(Discord.ButtonStyle.Primary)
         .setLabel("Geri")
-        .setEmoji(emoji.kbdDiscordLink)
+        .setEmoji("<:link:1573709734693961859>")
         .setDisabled(true)
         .setCustomId("geri_"),
         new Discord.ButtonBuilder()
         .setLabel("Ana Sayfa")
         .setStyle(Discord.ButtonStyle.Success)
-        .setEmoji(emoji.kbdServer)
+        .setEmoji("🖥️")
         .setCustomId("anasayfa_"+interaction.user.id),
         new Discord.ButtonBuilder()
         .setStyle(Discord.ButtonStyle.Primary)
         .setLabel("İleri")
-        .setEmoji(emoji.kbdDiscordLink)
+        .setEmoji("<:link:1573709734693961859>")
         .setCustomId("ileri_"+interaction.user.id),
         new Discord.ButtonBuilder()
             .setEmoji("1039607063443161158")
@@ -735,7 +730,7 @@ if(interaction.customId === 'giriscikis'){
 			  { name: "**>  /kayıt**", value: `>  **Kullanıcıyı kaydeder!**`, inline: true }
                   )
           .setColor("Random")
-            interaction.update({embeds: [embed], components: [kayıt23, row2]})
+            await interaction.update({embeds: [embed], components: [kayıt23, row2]}).catch(() => {})
         }
         if (!interaction.isButton()) return;
         if (interaction.customId == "kullanıcı_"+interaction.user.id) {
@@ -743,49 +738,49 @@ if(interaction.customId === 'giriscikis'){
           .addComponents(
               new Discord.ButtonBuilder()
               .setStyle(Discord.ButtonStyle.Primary)
-              .setEmoji(emoji.kbdCalisma)
+              .setEmoji("<:dev:1572351739561119744>")
               .setLabel("Moderasyon")
               .setDisabled(false)
               .setCustomId("moderasyon_"+interaction.user.id),
               new Discord.ButtonBuilder()
               .setLabel("Kayıt")
               .setStyle(Discord.ButtonStyle.Primary)
-              .setEmoji(emoji.kbdNews)
+              .setEmoji("📰")
               .setCustomId("kayıt_"+interaction.user.id),
         
             new Discord.ButtonBuilder()
             .setLabel("Kullanıcı")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdUser)
+            .setEmoji("<:uye:1573466419541180436>")
             .setDisabled(true)
             .setCustomId("kullanıcı_"+interaction.user.id),
             new Discord.ButtonBuilder()
             .setLabel("Sistemler")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdCalisma)
+            .setEmoji("<:dev:1572351739561119744>")
             .setCustomId("sistemler_"+interaction.user.id))
             const row2 = new Discord.ActionRowBuilder()
       .addComponents(
             new Discord.ButtonBuilder()
             .setLabel("Koruma")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdKilit)
+            .setEmoji("<:kilit:1573706901051539476>")
             .setCustomId("korumasystem_"+interaction.user.id),
         new Discord.ButtonBuilder()
         .setStyle(Discord.ButtonStyle.Primary)
         .setLabel("Geri")
-        .setEmoji(emoji.kbdDiscordLink)
+        .setEmoji("<:link:1573709734693961859>")
         .setDisabled(true)
         .setCustomId("geri_"),
         new Discord.ButtonBuilder()
         .setLabel("Ana Sayfa")
         .setStyle(Discord.ButtonStyle.Success)
-        .setEmoji(emoji.kbdServer)
+        .setEmoji("🖥️")
         .setCustomId("anasayfa_"+interaction.user.id),
         new Discord.ButtonBuilder()
         .setStyle(Discord.ButtonStyle.Primary)
         .setLabel("İleri")
-        .setEmoji(emoji.kbdDiscordLink)
+        .setEmoji("<:link:1573709734693961859>")
         .setCustomId("ileri_"+interaction.user.id),
         new Discord.ButtonBuilder()
             .setEmoji("1039607063443161158")
@@ -809,14 +804,14 @@ if(interaction.customId === 'giriscikis'){
             { name: "**>  /ping**", value: `>  **Botun pingini gösterir!**`, inline: true  },
             { name: "**>  /yardım**", value: `>  **Yardım menüsü!**`, inline: true  },
             { name: "**>  /davet**", value: `>  **Botun davet linki!**`, inline: true  },
-            { name: `**> ${emoji.kbdUser} /kullanıcı-bilgi**`, value: `>  **Kullanıcı bilgisi!**`, inline: true  },
+            { name: `**> <:uye:1573466419541180436> /kullanıcı-bilgi**`, value: `>  **Kullanıcı bilgisi!**`, inline: true  },
             { name: "**>  /random-anime**", value: `>  **Random Anime atar.**`, inline: true  },
             { name: "**>  /say**", value: `>  **Sunucuda kaç üye olduğunu gösterir.**`, inline: true  },
             { name: "**>  /sunucupp**", value: `>  **Sunucunun avatarına bakarsın!**`, inline: true  },
             { name: "**>  /sunucu-bilgi**", value: `>  **Sunucu bilgilerini gösterir.**`, inline: true  },
                   )
           .setColor("Random")
-            interaction.update({embeds: [embed], components: [kayıt23, row2]})
+            await interaction.update({embeds: [embed], components: [kayıt23, row2]}).catch(() => {})
         }
       
         if (!interaction.isButton()) return;
@@ -826,30 +821,30 @@ if(interaction.customId === 'giriscikis'){
       new Discord.ButtonBuilder()
       .setLabel("Özel Oda")
       .setStyle(Discord.ButtonStyle.Primary)
-      .setEmoji(emoji.kbdOyun)
+      .setEmoji("<:oyun:1573710158490767503>")
       .setCustomId("ozeloda_"+interaction.user.id),
       new Discord.ButtonBuilder()
       .setStyle(Discord.ButtonStyle.Primary)
-      .setEmoji(emoji.kbdOyun)
+      .setEmoji("<:oyun:1573710158490767503>")
       .setLabel("Ticket")
       .setCustomId("yardimticket_"+interaction.user.id),
       new Discord.ButtonBuilder()
       .setLabel("Level Sistemi")
       .setStyle(Discord.ButtonStyle.Primary)
-      .setEmoji(emoji.kbdNews)
+      .setEmoji("📰")
       .setCustomId("levelsistemi_"+interaction.user.id))
       const row2 = new Discord.ActionRowBuilder()
       .addComponents(
         new Discord.ButtonBuilder()
         .setStyle(Discord.ButtonStyle.Primary)
         .setLabel("Sistemler")
-        .setEmoji(emoji.kbdCalisma)
+        .setEmoji("<:dev:1572351739561119744>")
 		.setDisabled(true)
         .setCustomId("sistemler_"+interaction.user.id),
         new Discord.ButtonBuilder()
         .setLabel("Ana Sayfa")
         .setStyle(Discord.ButtonStyle.Success)
-        .setEmoji(emoji.kbdServer)
+        .setEmoji("🖥️")
         .setCustomId("anasayfa_"+interaction.user.id),
         new Discord.ButtonBuilder()
         .setEmoji("1039607063443161158")
@@ -862,7 +857,7 @@ if(interaction.customId === 'giriscikis'){
           .setTitle("・Hangi komutlarım hakkında bilgi almak istiyorsan o butona bas!")
           .setDescription("\n\n**Linkler**\n>・**Botun davet linki: [Tıkla](" + config["bot-davet"] + ")**\n>・**Botun destek sunucusu: [Tıkla](" + config["desteksunucu"] + ")**")
           .setColor('Blue')
-          interaction.update({embeds: [embed], components: [row, row2]})
+          await interaction.update({embeds: [embed], components: [row, row2]}).catch(() => {})
       
         }
       
@@ -880,35 +875,35 @@ if(interaction.customId === 'giriscikis'){
       new Discord.ButtonBuilder()
       .setLabel("Moderasyon")
       .setStyle(Discord.ButtonStyle.Primary)
-      .setEmoji(emoji.kbdCalisma)
+      .setEmoji("<:dev:1572351739561119744>")
       .setCustomId("moderasyon_"+interaction.user.id),
       new Discord.ButtonBuilder()
       .setLabel("Kayıt")
       .setStyle(Discord.ButtonStyle.Primary)
-      .setEmoji(emoji.kbdNews)
+      .setEmoji("📰")
       .setCustomId("kayıt_"+interaction.user.id),
       new Discord.ButtonBuilder()
       .setLabel("Kullanıcı")
       .setStyle(Discord.ButtonStyle.Primary)
-      .setEmoji(emoji.kbdOyun)
+      .setEmoji("<:oyun:1573710158490767503>")
       .setCustomId("kullanıcı_"+interaction.user.id),
       new Discord.ButtonBuilder()
       .setLabel("Sistemler")
       .setStyle(Discord.ButtonStyle.Primary)
-      .setEmoji(emoji.kbdCalisma)
+      .setEmoji("<:dev:1572351739561119744>")
       .setCustomId("sistemler_"+interaction.user.id))
       const row2 = new Discord.ActionRowBuilder()
       .addComponents(
         new Discord.ButtonBuilder()
         .setLabel("Koruma")
         .setStyle(Discord.ButtonStyle.Primary)
-        .setEmoji(emoji.kbdKilit)
+        .setEmoji("<:kilit:1573706901051539476>")
         .setCustomId("korumasystem_"+interaction.user.id)
         .setDisabled(true),
         new Discord.ButtonBuilder()
         .setLabel("Ana Sayfa")
         .setStyle(Discord.ButtonStyle.Success)
-        .setEmoji(emoji.kbdServer)
+        .setEmoji("🖥️")
         .setCustomId("anasayfa_"+interaction.user.id),
         new Discord.ButtonBuilder()
         .setEmoji("1039607063443161158")
@@ -916,7 +911,7 @@ if(interaction.customId === 'giriscikis'){
         .setStyle(Discord.ButtonStyle.Danger)
         .setCustomId("clearMessageButton_"+interaction.user.id)
       )
-      interaction.update({embeds: [embed], components: [row, row2]})
+      await interaction.update({embeds: [embed], components: [row, row2]}).catch(() => {})
         }
       
         if (!interaction.isButton()) return;
@@ -926,30 +921,30 @@ if(interaction.customId === 'giriscikis'){
             new Discord.ButtonBuilder()
             .setLabel("Özel Oda")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdOyun)
+            .setEmoji("<:oyun:1573710158490767503>")
             .setCustomId("ozeloda_"+interaction.user.id),
             new Discord.ButtonBuilder()
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdOyun)
+            .setEmoji("<:oyun:1573710158490767503>")
             .setLabel("Ticket")
             .setCustomId("yardimticket_"+interaction.user.id),
             new Discord.ButtonBuilder()
             .setLabel("Level Sistemi")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdNews)
+            .setEmoji("📰")
             .setCustomId("levelsistemi_"+interaction.user.id))
             const row2 = new Discord.ActionRowBuilder()
             .addComponents(
               new Discord.ButtonBuilder()
               .setStyle(Discord.ButtonStyle.Primary)
               .setLabel("Sistemler")
-              .setEmoji(emoji.kbdCalisma)
+              .setEmoji("<:dev:1572351739561119744>")
           .setDisabled(true)
               .setCustomId("sistemler_"+interaction.user.id),
               new Discord.ButtonBuilder()
               .setLabel("Ana Sayfa")
               .setStyle(Discord.ButtonStyle.Success)
-              .setEmoji(emoji.kbdServer)
+              .setEmoji("🖥️")
               .setCustomId("anasayfa_"+interaction.user.id),
               new Discord.ButtonBuilder()
         
@@ -963,7 +958,7 @@ if(interaction.customId === 'giriscikis'){
             { name: "**>  /botlist-ayarla**", value: `>  **Botlist sistemini ayarlarsın!**`, inline: true }
           )
           .setColor("Random")
-            interaction.update({embeds: [embed], components: [row, row2]})
+            await interaction.update({embeds: [embed], components: [row, row2]}).catch(() => {})
         }
         if (!interaction.isButton()) return;
         if (interaction.customId == "ozeloda_"+interaction.user.id) {
@@ -972,30 +967,30 @@ if(interaction.customId === 'giriscikis'){
             new Discord.ButtonBuilder()
             .setLabel("Özel Oda")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdOyun)
+            .setEmoji("<:oyun:1573710158490767503>")
             .setCustomId("ozeloda_"+interaction.user.id),
             new Discord.ButtonBuilder()
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdOyun)
+            .setEmoji("<:oyun:1573710158490767503>")
             .setLabel("Ticket")
             .setCustomId("yardimticket_"+interaction.user.id),
             new Discord.ButtonBuilder()
             .setLabel("Level Sistemi")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdNews)
+            .setEmoji("📰")
             .setCustomId("levelsistemi_"+interaction.user.id))
             const row2 = new Discord.ActionRowBuilder()
             .addComponents(
               new Discord.ButtonBuilder()
               .setStyle(Discord.ButtonStyle.Primary)
               .setLabel("Sistemler")
-              .setEmoji(emoji.kbdCalisma)
+              .setEmoji("<:dev:1572351739561119744>")
           .setDisabled(true)
               .setCustomId("sistemler_"+interaction.user.id),
               new Discord.ButtonBuilder()
               .setLabel("Ana Sayfa")
               .setStyle(Discord.ButtonStyle.Success)
-              .setEmoji(emoji.kbdServer)
+              .setEmoji("🖥️")
               .setCustomId("anasayfa_"+interaction.user.id),
               new Discord.ButtonBuilder()
         .setEmoji("1039607063443161158")
@@ -1011,7 +1006,7 @@ if(interaction.customId === 'giriscikis'){
         { name: "**>  /özel-oda-menü**", value: `>  **Özel Odana kullanıcı eklersin!**`, inline: true }
       )
       .setColor("Random")
-            interaction.update({embeds: [embed], components: [row, row2]})
+            await interaction.update({embeds: [embed], components: [row, row2]}).catch(() => {})
         }
       
       
@@ -1027,35 +1022,35 @@ if(interaction.customId === 'giriscikis'){
       new Discord.ButtonBuilder()
       .setLabel("Moderasyon")
       .setStyle(Discord.ButtonStyle.Primary)
-      .setEmoji(emoji.kbdCalisma)
+      .setEmoji("<:dev:1572351739561119744>")
       .setCustomId("moderasyon_"+interaction.user.id),
       new Discord.ButtonBuilder()
       .setLabel("Kayıt")
       .setStyle(Discord.ButtonStyle.Primary)
-      .setEmoji(emoji.kbdNews)
+      .setEmoji("📰")
       .setCustomId("kayıt_"+interaction.user.id),
       new Discord.ButtonBuilder()
       .setLabel("Kullanıcı")
       .setStyle(Discord.ButtonStyle.Primary)
-      .setEmoji(emoji.kbdOyun)
+      .setEmoji("<:oyun:1573710158490767503>")
       .setCustomId("kullanıcı_"+interaction.user.id),
       new Discord.ButtonBuilder()
       .setLabel("Sistemler")
       .setStyle(Discord.ButtonStyle.Primary)
-      .setEmoji(emoji.kbdCalisma)
+      .setEmoji("<:dev:1572351739561119744>")
       .setCustomId("sistemler_"+interaction.user.id))
       const row2 = new Discord.ActionRowBuilder()
       .addComponents(
         new Discord.ButtonBuilder()
         .setLabel("Koruma")
         .setStyle(Discord.ButtonStyle.Primary)
-        .setEmoji(emoji.kbdKilit)
+        .setEmoji("<:kilit:1573706901051539476>")
         .setCustomId("korumasystem_"+interaction.user.id)
         .setDisabled(false),
         new Discord.ButtonBuilder()
         .setLabel("Ana Sayfa")
         .setStyle(Discord.ButtonStyle.Success)
-        .setEmoji(emoji.kbdServer)
+        .setEmoji("🖥️")
         .setCustomId("anasayfa_"+interaction.user.id),
         new Discord.ButtonBuilder()
         .setEmoji("1039607063443161158") 
@@ -1063,7 +1058,7 @@ if(interaction.customId === 'giriscikis'){
         .setStyle(Discord.ButtonStyle.Danger)
         .setCustomId("clearMessageButton_"+interaction.user.id)
       )
-            interaction.update({embeds: [embed], components: [row, row2]})
+            await interaction.update({embeds: [embed], components: [row, row2]}).catch(() => {})
         }
       
         if (!interaction.isButton()) return;
@@ -1073,30 +1068,30 @@ if(interaction.customId === 'giriscikis'){
             new Discord.ButtonBuilder()
             .setLabel("Özel Oda")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdOyun)
+            .setEmoji("<:oyun:1573710158490767503>")
             .setCustomId("ozeloda_"+interaction.user.id),
             new Discord.ButtonBuilder()
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdOyun)
+            .setEmoji("<:oyun:1573710158490767503>")
             .setLabel("Ticket")
             .setCustomId("yardimticket_"+interaction.user.id),
             new Discord.ButtonBuilder()
             .setLabel("Level Sistemi")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdNews)
+            .setEmoji("📰")
             .setCustomId("levelsistemi_"+interaction.user.id))
             const row2 = new Discord.ActionRowBuilder()
             .addComponents(
               new Discord.ButtonBuilder()
               .setStyle(Discord.ButtonStyle.Primary)
               .setLabel("Sistemler")
-              .setEmoji(emoji.kbdCalisma)
+              .setEmoji("<:dev:1572351739561119744>")
           .setDisabled(true)
               .setCustomId("sistemler_"+interaction.user.id),
               new Discord.ButtonBuilder()
               .setLabel("Ana Sayfa")
               .setStyle(Discord.ButtonStyle.Success)
-              .setEmoji(emoji.kbdServer)
+              .setEmoji("🖥️")
               .setCustomId("anasayfa_"+interaction.user.id),
               new Discord.ButtonBuilder()
         .setEmoji("1039607063443161158")
@@ -1111,7 +1106,7 @@ if(interaction.customId === 'giriscikis'){
             { name: "**>  /destek-sistemi-sıfırla**", value: `>  **Destek sistemini sıfırlarsın!.**`, inline: true  }
                   )
           .setColor("Random")
-            interaction.update({embeds: [embed], components: [row, row2]})
+            await interaction.update({embeds: [embed], components: [row, row2]}).catch(() => {})
         }
       
         if (!interaction.isButton()) return;
@@ -1121,30 +1116,30 @@ if(interaction.customId === 'giriscikis'){
             new Discord.ButtonBuilder()
             .setLabel("Özel Oda")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdOyun)
+            .setEmoji("<:oyun:1573710158490767503>")
             .setCustomId("ozeloda_"+interaction.user.id),
             new Discord.ButtonBuilder()
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdOyun)
+            .setEmoji("<:oyun:1573710158490767503>")
             .setLabel("Ticket")
             .setCustomId("yardimticket_"+interaction.user.id),
             new Discord.ButtonBuilder()
             .setLabel("Level Sistemi")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdNews)
+            .setEmoji("📰")
             .setCustomId("levelsistemi_"+interaction.user.id))
             const row2 = new Discord.ActionRowBuilder()
             .addComponents(
               new Discord.ButtonBuilder()
               .setStyle(Discord.ButtonStyle.Primary)
               .setLabel("Sistemler")
-              .setEmoji(emoji.kbdCalisma)
+              .setEmoji("<:dev:1572351739561119744>")
           .setDisabled(true)
               .setCustomId("sistemler_"+interaction.user.id),
               new Discord.ButtonBuilder()
               .setLabel("Ana Sayfa")
               .setStyle(Discord.ButtonStyle.Success)
-              .setEmoji(emoji.kbdServer)
+              .setEmoji("🖥️")
               .setCustomId("anasayfa_"+interaction.user.id),
               new Discord.ButtonBuilder()
         .setEmoji("1039607063443161158")
@@ -1164,7 +1159,7 @@ if(interaction.customId === 'giriscikis'){
             { name: "**>  /level-sıralaması**", value: `>  **Level sıralamasını görüntülersin!**`, inline: true }
           )
           .setColor("Random")
-            interaction.update({embeds: [embed], components: [row, row2]})
+            await interaction.update({embeds: [embed], components: [row, row2]}).catch(() => {})
         }
 		
 		if (!interaction.isButton()) return;
@@ -1174,30 +1169,30 @@ if(interaction.customId === 'giriscikis'){
             new Discord.ButtonBuilder()
             .setLabel("Özel Oda")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdOyun)
+            .setEmoji("<:oyun:1573710158490767503>")
             .setCustomId("ozeloda_"+interaction.user.id),
             new Discord.ButtonBuilder()
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdOyun)
+            .setEmoji("<:oyun:1573710158490767503>")
             .setLabel("Ticket")
             .setCustomId("yardimticket_"+interaction.user.id),
             new Discord.ButtonBuilder()
             .setLabel("Level Sistemi")
             .setStyle(Discord.ButtonStyle.Primary)
-            .setEmoji(emoji.kbdNews)
+            .setEmoji("📰")
             .setCustomId("levelsistemi_"+interaction.user.id))
             const row2 = new Discord.ActionRowBuilder()
             .addComponents(
               new Discord.ButtonBuilder()
               .setStyle(Discord.ButtonStyle.Primary)
               .setLabel("Sistemler")
-              .setEmoji(emoji.kbdCalisma)
+              .setEmoji("<:dev:1572351739561119744>")
           .setDisabled(true)
               .setCustomId("sistemler_"+interaction.user.id),
               new Discord.ButtonBuilder()
               .setLabel("Ana Sayfa")
               .setStyle(Discord.ButtonStyle.Success)
-              .setEmoji(emoji.kbdServer)
+              .setEmoji("🖥️")
               .setCustomId("anasayfa_"+interaction.user.id),
               new Discord.ButtonBuilder()
         .setEmoji("1039607063443161158")
@@ -1236,7 +1231,7 @@ if(interaction.customId === 'giriscikis'){
         edb.set(`oylamaUSER_${interaction.message.id}_${interaction.user.id}`, interaction.user.id) 
         }
         
-        interaction.deferUpdate();
+        await interaction.deferUpdate().catch(() => {});
         }
         
         if(interaction.customId == "hayıroylama_everyone") {
@@ -1264,7 +1259,7 @@ if(interaction.customId === 'giriscikis'){
         }
         
       
-      interaction.deferUpdate();
+      await interaction.deferUpdate().catch(() => {});
     }
 
 
@@ -1292,12 +1287,12 @@ if(interaction.customId === 'giriscikis'){
     });
         let muterol = db.fetch(`rol_${interaction.guild.id}`)
         let ucanEssek = interaction.guild.members.cache.get(kullanıcı)
-        if (!ucanEssek) return interaction.reply(":x: | Üyeyi bulamadım.")
+        if (!ucanEssek) return await interaction.reply(":x: | Üyeyi bulamadım.").catch(() => {})
         ucanEssek.roles.add(muterol)
         const embed = new EmbedBuilder()
         .setDescription(`:white_check_mark: | Başarılı bir şekilde <@!${kullanıcı}> isimli kişiye mute atıldı.
     `)
-        interaction.update({embeds: [embed], components: [row, dmb]})
+        await interaction.update({embeds: [embed], components: [row, dmb]}).catch(() => {})
       }
     
       if (interaction.customId === "mutered_"+interaction.user.id) {
@@ -1323,7 +1318,7 @@ if(interaction.customId === 'giriscikis'){
         .setDescription(`:white_check_mark: | Başarılı bir şekilde mute iptal edildi.
     `)
        
-            interaction.update({embeds: [embed], components: [row, dmb]})
+            await interaction.update({embeds: [embed], components: [row, dmb]}).catch(() => {})
           }
 
          if (!interaction.isButton()) return;
@@ -1339,7 +1334,7 @@ if(interaction.customId === 'giriscikis'){
 
                         interaction.guild.channels.create({name: "▬▬ ÖNEMLİ ▬▬", type: ChannelType.GuildCategory}).then(katagori1 => {
                           katagori1.permissionOverwrites.create(katagori1.guild.roles.everyone, { SendMessages: false });
-                            interaction.guild.channels.create({name: emoji.kbdNews + "・Kurallar", type: ChannelType.GuildText}).then(kurallar => {
+                            interaction.guild.channels.create({name: "📰" + "・Kurallar", type: ChannelType.GuildText}).then(kurallar => {
                                 const embed = new EmbedBuilder()
             .setTitle(':blue_book:  Sunucu Kuralları  :blue_book:')
             .setDescription(`
@@ -1356,27 +1351,28 @@ if(interaction.customId === 'giriscikis'){
             kurallar.send({embeds: [embed]})
             kurallar.setParent(katagori1.id)
             })
-            interaction.guild.channels.create({name: emoji.kbdZil + "・Duyurular", type: ChannelType.GuildText}).then(duyuru => {
+            interaction.guild.channels.create({name: "<a:bildirim:1573708365920469072>" + "・Duyurular", type: ChannelType.GuildText}).then(duyuru => {
             duyuru.setParent(katagori1.id)
             })
-            interaction.guild.channels.create({name: emoji.kbdCalisma + "・Hoşgeldin", type: ChannelType.GuildText}).then(hg => {
-                db.set(`hgbb_${interaction.guild.id}`, hg.id)
+            interaction.guild.channels.create({name: "<:dev:1572351739561119744>" + "・Hoşgeldin", type: ChannelType.GuildText}).then(hg => {
+                db.set(`hgbb_${interaction.guild.id}`, { channel: hg.id })
+                db.set(`hgbb1_${interaction.guild.id}`, { channel: hg.id })
                 hg.send("Buraya bakmana gerek yok! Senin için giriş çıkış sistemini ayarladım bile!")
                 hg.setParent(katagori1.id)
                 })
-                interaction.guild.channels.create({name: emoji.kbdApi + "・Oto Rol", type: ChannelType.GuildText}).then(rol => {
+                interaction.guild.channels.create({name: "🧩" + "・Oto Rol", type: ChannelType.GuildText}).then(rol => {
                     rol.send("**/oto-rol** Yazarak otomatik rolü ayarlayabilirsin.")
                     rol.setParent(katagori1.id)
                     })
-            interaction.guild.channels.create({name: emoji.kbdNews + "・Oylama", type: ChannelType.GuildText}).then(oylama => {
+            interaction.guild.channels.create({name: "📰" + "・Oylama", type: ChannelType.GuildText}).then(oylama => {
                 oylama.setParent(katagori1.id)
                 })
-                interaction.guild.channels.create({name: emoji.kbdOyun + "・Çekilişler", type: ChannelType.GuildText}).then(giveaway => {
+                interaction.guild.channels.create({name: "<:oyun:1573710158490767503>" + "・Çekilişler", type: ChannelType.GuildText}).then(giveaway => {
                     giveaway.setParent(katagori1.id)
                     })
             })
             interaction.guild.channels.create({name: "▬▬ SOHBET KANALLARI ▬▬", type: ChannelType.GuildCategory}).then(katagori2 => {
-            interaction.guild.channels.create({name: emoji.kbdNews + "・sohbet", type: ChannelType.GuildText}).then(sohbet => {
+            interaction.guild.channels.create({name: "📰" + "・sohbet", type: ChannelType.GuildText}).then(sohbet => {
                 const embed2 = new EmbedBuilder()
                 .setTitle(`${config["bot-adi"]} Bot - İyi günler diler.`)
                 .setDescription(`Unutma ${interaction.user}, senin için her şeyini ben ayarladım artık başka bir şey yapmana gerek yok.\n\nArtık sunucunu güvenli bir şekilde açabilirsin.`)
@@ -1385,42 +1381,42 @@ if(interaction.customId === 'giriscikis'){
                 sohbet.send("Hadi ilk mesajınız da benden olsun!")
             sohbet.setParent(katagori2)
             })
-            interaction.guild.channels.create({name: emoji.kbdTac + "・galeri", type: ChannelType.GuildText}).then(galeri => {
+            interaction.guild.channels.create({name: "<:tac:1573708100500721726>" + "・galeri", type: ChannelType.GuildText}).then(galeri => {
                 db.set(`görselengel.${interaction.guild.id}`, galeri.id)
                 galeri.send("Buraya bakmana gerek yok! Senin için medya kanalı sistemini ayarladım bile!")
             galeri.setParent(katagori2)
             })
-            interaction.guild.channels.create({name: emoji.kbdWarn + "・bot-komut", type: ChannelType.GuildText}).then(botkomut => {
+            interaction.guild.channels.create({name: "⚠️" + "・bot-komut", type: ChannelType.GuildText}).then(botkomut => {
             botkomut.setParent(katagori2)
             })
-            interaction.guild.channels.create({name: emoji.kbdTac + "・sunucu-destek", type: ChannelType.GuildText}).then(destek => {
+            interaction.guild.channels.create({name: "<:tac:1573708100500721726>" + "・sunucu-destek", type: ChannelType.GuildText}).then(destek => {
             destek.setParent(katagori2)
             })
             })
 
             interaction.guild.channels.create({name: "▬▬ SESLİ SOHBET KANALLARI ▬▬", type: ChannelType.GuildCategory}).then(katagori3 => {
-                interaction.guild.channels.create({name: emoji.kbdZil + "・Sohbet", type: ChannelType.GuildVoice}).then(sohbet1 => {
+                interaction.guild.channels.create({name: "<a:bildirim:1573708365920469072>" + "・Sohbet", type: ChannelType.GuildVoice}).then(sohbet1 => {
                 sohbet1.setParent(katagori3)
                 })
-                interaction.guild.channels.create({name: emoji.kbdZil + "・Anime", type: ChannelType.GuildVoice}).then(sohbet2 => {
+                interaction.guild.channels.create({name: "<a:bildirim:1573708365920469072>" + "・Anime", type: ChannelType.GuildVoice}).then(sohbet2 => {
                     sohbet2.setParent(katagori3)
                     })
-                    interaction.guild.channels.create({name: emoji.kbdZil + "・Yayın", type: ChannelType.GuildVoice}).then(sohbet3 => {
+                    interaction.guild.channels.create({name: "<a:bildirim:1573708365920469072>" + "・Yayın", type: ChannelType.GuildVoice}).then(sohbet3 => {
                         sohbet3.setParent(katagori3)
                         })
-                        interaction.guild.channels.create({name: emoji.kbdZil + "・Oyun", type: ChannelType.GuildVoice}).then(sohbet3 => {
+                        interaction.guild.channels.create({name: "<a:bildirim:1573708365920469072>" + "・Oyun", type: ChannelType.GuildVoice}).then(sohbet3 => {
                           sohbet3.setParent(katagori3)
                           })
-                          interaction.guild.channels.create({name: emoji.kbdZil + "・Cafe", type: ChannelType.GuildVoice}).then(sohbet3 => {
+                          interaction.guild.channels.create({name: "<a:bildirim:1573708365920469072>" + "・Cafe", type: ChannelType.GuildVoice}).then(sohbet3 => {
                             sohbet3.setParent(katagori3)
                             })
-                            interaction.guild.channels.create({name: emoji.kbdZil + "・7/24", type: ChannelType.GuildVoice}).then(sohbet3 => {
+                            interaction.guild.channels.create({name: "<a:bildirim:1573708365920469072>" + "・7/24", type: ChannelType.GuildVoice}).then(sohbet3 => {
                               sohbet3.setParent(katagori3)
                               })
-                              interaction.guild.channels.create({name: emoji.acik + "・Toplantı 1", type: ChannelType.GuildVoice}).then(toplantı => {
+                              interaction.guild.channels.create({name: "<a:onay_2:1572348789304332470>" + "・Toplantı 1", type: ChannelType.GuildVoice}).then(toplantı => {
                                   toplantı.setParent(katagori3)
                                   })
-                                  interaction.guild.channels.create({name: emoji.acik + "・Toplantı 2", type: ChannelType.GuildVoice}).then(toplantı1 => {
+                                  interaction.guild.channels.create({name: "<a:onay_2:1572348789304332470>" + "・Toplantı 2", type: ChannelType.GuildVoice}).then(toplantı1 => {
                                       toplantı1.setParent(katagori3)
                                       })
             })
@@ -1448,7 +1444,7 @@ if(interaction.customId === 'giriscikis'){
             }
         
             if (interaction.customId === "sunucukurred_"+interaction.user.id) {
-              interaction.update({content: `:white_check_mark: | Başarılı bir şekilde sunucu kurma iptal edildi!`, embeds: [], components: []})
+              await interaction.update({content: `:white_check_mark: | Başarılı bir şekilde sunucu kurma iptal edildi!`, embeds: [], components: []}).catch(() => {})
             } 
             
             if (interaction.customId === "yenile_"+interaction.user.id) {
@@ -1478,14 +1474,14 @@ if(interaction.customId === 'giriscikis'){
     .setThumbnail(interaction.client.user.displayAvatarURL({ dynamic: true }))
     .addFields(
       { name: '</> Bot Sahibi', value: `${botsahip}`, inline: true },
-      { name: emoji.kbdDiscordLink + ' Websitesi', value: `${website}`, inline: true },
-      { name: emoji.kbdUser + " Kullanıcılar", value: `${members}`, inline: true },
-      { name: emoji.kbdNews + " Sunucular", value: `${servers}`, inline: true },
-      { name: emoji.kbdNews + " Bellek Kullanımı", value: `${(process.memoryUsage().heapUsed / 1024 / 512).toFixed(2)}MB`, inline: true },
-      { name: emoji.kbdSaat + " Açılma Süresi", value: `${date}`, inline: true },
-      { name: emoji.kbdOyun + " Ping", value: `${client.ws.ping}`, inline: true },
+      { name: "<:link:1573709734693961859>" + ' Websitesi', value: `${website}`, inline: true },
+      { name: "<:uye:1573466419541180436>" + " Kullanıcılar", value: `${members}`, inline: true },
+      { name: "📰" + " Sunucular", value: `${servers}`, inline: true },
+      { name: "📰" + " Bellek Kullanımı", value: `${(process.memoryUsage().heapUsed / 1024 / 512).toFixed(2)}MB`, inline: true },
+      { name: "⏰" + " Açılma Süresi", value: `${date}`, inline: true },
+      { name: "<:oyun:1573710158490767503>" + " Ping", value: `${client.ws.ping}`, inline: true },
     )
-    interaction.reply({embeds: [embed], components: [row] ,ephemeral: true})
+    await interaction.reply({embeds: [embed], components: [row] ,ephemeral: true}).catch(() => {})
               }
 
             if (interaction.customId === `ticketnasilacilir_everyone`) {  
@@ -1501,7 +1497,7 @@ if(interaction.customId === 'giriscikis'){
     .setColor('Blue')
     .setFooter({ text: "Destek talebin için her zaman buradayız!" });
 
-  interaction.reply({ embeds: [embed], ephemeral: true });
+  await interaction.reply({ embeds: [embed], ephemeral: true }).catch(() => {});
 }
 
 if (interaction.customId === `ticketolustur_everyone`) {
@@ -1509,7 +1505,7 @@ if (interaction.customId === `ticketolustur_everyone`) {
   if (find) {
     const ticketVar = new Discord.EmbedBuilder()
       .setDescription(`:x: Zaten bir talebin bulunmakta.`);
-    return interaction.reply({ embeds: [ticketVar], ephemeral: true });
+    return await interaction.reply({ embeds: [ticketVar], ephemeral: true }).catch(() => {});
   }
 
   const ticketmodal = new Discord.ModalBuilder()
@@ -1526,7 +1522,7 @@ if (interaction.customId === `ticketolustur_everyone`) {
 
   ticketmodal.addComponents(afirstActionRow);
 
-  await interaction.showModal(ticketmodal);
+  await interaction.showModal(ticketmodal).catch(() => {});
 }
 
 if (interaction.customId === `ticketClose_everyone`) {
@@ -1542,7 +1538,7 @@ if (interaction.customId === `ticketClose_everyone`) {
       new Discord.ButtonBuilder()
         .setCustomId(`ticketDelete_everyone`)
         .setLabel('Destek silinsin.')
-        .setEmoji(emoji.kbdNews)
+        .setEmoji("📰")
         .setStyle(Discord.ButtonStyle.Secondary)
     );
   
@@ -1550,7 +1546,7 @@ if (interaction.customId === `ticketClose_everyone`) {
     .setDescription(`:white_check_mark: | Bu destek talebi kapatılmıştır.`)
     .setColor('Green');
   
-  interaction.reply({ embeds: [ticketClose], components: [row] });
+  await interaction.reply({ embeds: [ticketClose], components: [row] }).catch(() => {});
 }
 
 if (interaction.customId === `ticketDelete_everyone`) {
@@ -1558,33 +1554,33 @@ if (interaction.customId === `ticketDelete_everyone`) {
   const x = chnl?.user;
 
   if (!x) {
-    return interaction.reply({
+    return await interaction.reply({
       content: ":x: Bu destek talebinin sahibi bulunamadı.",
       ephemeral: true,
-    });
+    }).catch(() => {});
   }
 
   const adam = await interaction.guild.members.fetch(x).catch(() => null);
   if (!adam) {
-    return interaction.reply({
+    return await interaction.reply({
       content: ":x: Kullanıcı sunucuda bulunamadı.",
       ephemeral: true,
-    });
+    }).catch(() => {});
   }
 
   const usr = db.fetch(`ticketUser_${x}${interaction.guild.id}`);
   if (!usr) {
-    return interaction.reply({
+    return await interaction.reply({
       content: ":x: Destek verilerine ulaşılamıyor.",
       ephemeral: true,
-    });
+    }).catch(() => {});
   }
 
   const ticketLog = db.fetch(`ticketKanal_${interaction.guild.id}`);
   const ticketcloseembed = new Discord.EmbedBuilder()
     .setTitle(`${adam.user.tag} adlı kişinin destek verileri.`)
     .addFields(
-      { name: "Destek Açan: " + emoji.kbdUser, value: `<@${usr.whOpen}>`, inline: true },
+      { name: "Destek Açan: " + "<:uye:1573466419541180436>", value: `<@${usr.whOpen}>`, inline: true },
       { name: "Desteğin Kapatılış Tarihi:", value: `<t:${parseInt(Date.now() / 1000)}:R>`, inline: true },
       { name: "\u200B", value: "\u200B" },
       { name: "Desteği Kapatan:", value: `<@${interaction.user.id}>`, inline: true },
@@ -1631,7 +1627,7 @@ if (interaction.customId === `ticketDelete_everyone`) {
 
       giriscikismodal.addComponents(firstActionRow, twoActionRow);
 
-      await interaction.showModal(giriscikismodal);
+      await interaction.showModal(giriscikismodal).catch(() => {});
         }
 
         if(interaction.customId === `giriscikismesajsifirla_`+interaction.user.id) {
@@ -1641,7 +1637,7 @@ if (interaction.customId === `ticketDelete_everyone`) {
               const date = new EmbedBuilder()
               .setDescription(`:x: | Bu sistem zaten kapalı!`)
           
-          return interaction.reply({ embeds: [date], ephemeral: true })
+          return await interaction.reply({ embeds: [date], ephemeral: true }).catch(() => {})
           }
           const row1 = new Discord.ActionRowBuilder()
 
@@ -1666,56 +1662,12 @@ if (interaction.customId === `ticketDelete_everyone`) {
           db.delete(`sayacmessageDate_${interaction.guild.id}`)
           db.delete(`sayacmessage_${interaction.guild.id}`)
 
-          return interaction.update({ embeds: [embed], components: [row1] })
+          return await interaction.update({ embeds: [embed], components: [row1] }).catch(() => {})
       
         }
 
           }
 
   };
-
-  
-//
-// interactionCreate.js SONUNA EKLENECEK KOD (BUTON HANDLER)
-client.on(Events.InteractionCreate, async (interaction) => {
-  // 1. Temel null/undefined kontrolleri (Hata önleme)
-  if (!interaction?.isButton?.()) return;
-  if (!interaction?.customId || !interaction?.user?.id) return;
-
-  // 2. Sadece etiket bildirim butonlarını işle
-  if (interaction.customId.startsWith('etiketBildirim')) {
-    try {
-      const [action, userId] = interaction.customId.split('_');
-      
-      // 3. Geçerli kullanıcı kontrolü
-      if (!userId || interaction.user.id !== userId) {
-        return await interaction.reply({
-          content: emoji.carpi + " Bu butonu sadece etiketlenen kişi kullanabilir!",
-          ephemeral: true
-        }).catch(() => {});
-      }
-
-      // 4. Buton aksiyonlarını yönet
-      if (action === "etiketBildirimAc") {
-        db.delete(`etiketKapat_${userId}`);
-        await interaction.reply({
-          content: emoji.tik + " Etiket bildirimleri AÇILDI!",
-          ephemeral: true
-        }).catch(() => {});
-      } 
-      else if (action === "etiketBildirimKapat") {
-        db.set(`etiketKapat_${userId}`, true);
-        await interaction.reply({
-          content: emoji.carpi + " Etiket bildirimleri KAPATILDI!",
-          ephemeral: true
-        }).catch(() => {});
-      }
-    } catch (error) {
-      console.error("[BUTON HATASI]", error);
-      // Hata durumunda sessizce devam et
-    }
-  }
-});
-
 
 

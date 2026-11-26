@@ -1,4 +1,3 @@
-const emoji = require("./emoji.js");
 const Discord = require("discord.js");
 const { EmbedBuilder, REST, ActionRowBuilder, ButtonBuilder, ButtonStyle, Events, GatewayIntentBits, Partials } = require("discord.js");
 const fs = require("fs");
@@ -6,6 +5,7 @@ const db = require('croxydb');
 const config = require('./config.json');
 const { Routes } = require('discord-api-types/v10');
 const { kontrolEt } = require("./utils/depremKontrol");
+const { bakim: bakimKontrol } = require("./function/functions");
 const fetch = require("node-fetch");
 const axios = require('axios');
 
@@ -58,31 +58,35 @@ for (let commandName of fs.readdirSync("./commands")) {
   if (!commandName.endsWith(".js")) continue;
 
   try {
-    const command = require(`./commands/${commandName}`);
+    const commandModule = require(`./commands/${commandName}`);
+    // Bir dosya birden fazla komut export edebilir (ör. log-kur + log-sıfırla)
+    const commandList = Array.isArray(commandModule) ? commandModule : [commandModule];
 
-    if (!command.name) {
-      missingNameCommands.push(commandName);
-      continue;
+    for (const command of commandList) {
+      if (!command || !command.name) {
+        missingNameCommands.push(commandName);
+        continue;
+      }
+
+      if (commandNames.has(command.name.toLowerCase())) {
+        console.error(`[x] Aynı ada sahip komut: ${command.name}`);
+        continue;
+      }
+
+      commandNames.add(command.name.toLowerCase());
+
+      client.commands.push({
+        name: command.name.toLowerCase(),
+        description: command.description ? command.description.toLowerCase() : 'Açıklama yok',
+        options: command.options || [],
+        dm_permission: false,
+        type: 1,
+        execute: command.run || command.execute,
+        autocomplete: command.autocomplete
+      });
+
+      console.log(`[+] ${command.name} komutu başarıyla yüklendi (${commandName}).`);
     }
-
-    if (commandNames.has(command.name.toLowerCase())) {
-      console.error(`[x] Aynı ada sahip komut: ${command.name}`);
-      continue;
-    }
-
-    commandNames.add(command.name.toLowerCase());
-
-    client.commands.push({
-      name: command.name.toLowerCase(),
-      description: command.description ? command.description.toLowerCase() : 'Açıklama yok',
-      options: command.options || [],
-      dm_permission: false,
-      type: 1,
-      execute: command.run || command.execute,
-      autocomplete: command.autocomplete
-    });
-
-    console.log(`[+] ${commandName} komutu başarıyla yüklendi.`);
   } catch (error) {
     console.error(`[x] ${commandName} komutu yüklenirken hata oluştu:`, error);
   }
@@ -147,12 +151,84 @@ client.on(Events.PresenceUpdate, async (oldPresence, newPresence) => {
 });
 
 
+// Prefiks (mesaj) komutlarini slash komutlariyla ayni arayuze sokan kucuk adaptor.
+// Boylece komut dosyalari iki farkli imza yazmak zorunda kalmıyor.
+function createMessageAdapter(msg, args, client) {
+  const state = { replied: false, deferred: false, replyMessage: null };
+
+  const byId = (raw, cache) => {
+    if (!raw) return null;
+    const id = String(raw).replace(/<[^>]+>/g, '');
+    return cache?.get(id) || null;
+  };
+
+  const options = {
+    getChannel: (name) => byId(args.find(a => /^<#\d+>$/.test(a)), msg.guild?.channels?.cache),
+    getRole: (name) => byId(args.find(a => /^<@&\d+>$/.test(a)), msg.guild?.roles?.cache),
+    getUser: (name) => byId(args.find(a => /^<@!?\d+>$/.test(a)), client.users.cache),
+    getMember: (name) => byId(args.find(a => /^<@!?\d+>$/.test(a)), msg.guild?.members?.cache),
+    getString: (name, required) => args.find(a => !/^<[#@][!&]?\d+>$/.test(a)) || null,
+    getInteger: (name, required) => {
+      const v = args.find(a => /^-?\d+$/.test(a));
+      return v === undefined ? null : parseInt(v, 10);
+    },
+    getNumber: (name, required) => {
+      const v = args.find(a => /^-?\d+(\.\d+)?$/.test(a));
+      return v === undefined ? null : parseFloat(v);
+    },
+    getBoolean: () => args.some(a => /^(true|evet|acik|1)$/i.test(a)),
+    get: (name) => {
+      const value = args.find(a => !/^<[#@][!&]?\d+>$/.test(a)) || null;
+      return value ? { name, value } : null;
+    },
+  };
+
+  const clean = (payload = {}) => {
+    const { ephemeral, fetchReply, ...rest } = payload;
+    return rest;
+  };
+
+  return {
+    client,
+    guild: msg.guild,
+    guildId: msg.guild?.id || null,
+    channel: msg.channel,
+    channelId: msg.channel?.id || null,
+    user: msg.author,
+    author: msg.author,
+    member: msg.member,
+    message: msg,
+    createdTimestamp: msg.createdTimestamp,
+    options,
+    get replied() { return state.replied; },
+    get deferred() { return state.deferred; },
+    isRepliable: () => true,
+    isChatInputCommand: () => true,
+    reply: async (payload = {}) => {
+      state.replied = true;
+      state.replyMessage = await msg.reply(clean(payload));
+      return state.replyMessage;
+    },
+    editReply: async (payload = {}) => {
+      if (state.replyMessage) return state.replyMessage.edit(clean(payload));
+      return msg.channel.send(clean(payload));
+    },
+    followUp: async (payload = {}) => msg.channel.send(clean(payload)),
+    deferReply: async () => {
+      state.deferred = true;
+      await msg.channel.sendTyping().catch(() => {});
+    },
+    update: async () => null,
+    deleteReply: async () => state.replyMessage?.delete().catch(() => {}) || null,
+  };
+}
+
 client.on('messageCreate', async (msg) => {
   if (msg.author.bot || !msg.guild) return;
 
 
   if (msg.content === `<@${config["bot-id"]}>`) {
-    await msg.reply('Birisi beni çağırdı sanırım! Komutlarıma </yardım:1341487008568311931> ile bakabilirsin.');
+    await msg.reply('Birisi beni çağırdı sanırım! Komutlarıma </yardım:1341487008568311931> ile bakabilirsin.').catch(() => {});
   }
 
   
@@ -172,23 +248,26 @@ client.on('messageCreate', async (msg) => {
 
     const cmd = client.commands.find(cmd => cmd.name === command);
     if (cmd) {
+      // Bakım modunda sadece sahip (veya bakımı açan kişi) komut kullanabilir
+      const bakimDurumu = bakimKontrol.oku();
+      if (bakimDurumu.aktif && !bakimKontrol.yetkiliMi(msg.author.id)) {
+        const sebep = bakimDurumu.sebep ? ` Sebep: ${bakimDurumu.sebep}` : "";
+        return await msg.reply(`<:carpi:1573710006044590201> | Bu bot şu anda bakım modunda!${sebep}`).catch(() => {});
+      }
       try {
-        if (cmd.execute) await cmd.execute(msg, args);
-        else if (cmd.run) await cmd.run(msg, args);
+        // Mesaj komutlarini slash komutlariyla ayni imzayla cagir:
+        // komutlar (client, interaction, db) bekliyor; msg'yi interaction gibi sarmala.
+        const adapter = createMessageAdapter(msg, args, client);
+        await cmd.execute(client, adapter, db);
       } catch (error) {
         console.error(`[x] ${command} komutu çalıştırılırken hata:`, error);
-        await msg.reply('Komut çalıştırılırken bir hata oluştu.');
+        await msg.reply('Komut çalıştırılırken bir hata oluştu.').catch(() => {});
       }
     } else {
       console.error(`[x] Komut bulunamadı: ${command}`);
     }
   }
 });
-
-
-
-
-
 
 
 console.log(`[-] ${fs.readdirSync("./events").length} olay algılandı.`);
@@ -199,8 +278,24 @@ for (let eventName of fs.readdirSync("./events")) {
     const event = require(`./events/${eventName}`);
     const event_name = eventName.split(".")[0];
 
-    client.on(event.name, (...args) => {
-      event.run(client, ...args);
+    client.on(event.name, async (...args) => {
+      try {
+        await event.run(client, ...args);
+      } catch (error) {
+        console.error(`[EVENT HATA] ${eventName}:`, error);
+        // Etkileşimse kullanıcıya nazik bir mesaj gönder; bot çökmesin.
+        try {
+          const interaction = args.find(a => typeof a?.isRepliable === "function" && a.isRepliable());
+          if (interaction) {
+            const mesaj = "<:carpi:1573710006044590201> | Bu işlem sırasında bir hata oluştu. Lütfen tekrar deneyin.";
+            if (interaction.replied || interaction.deferred) {
+              await interaction.editReply({ content: mesaj, embeds: [], components: [] }).catch(() => {});
+            } else {
+              await interaction.reply({ content: mesaj, ephemeral: true }).catch(() => {});
+            }
+          }
+        } catch { /* zaten yanıtlanmış olabilir */ }
+      }
     });
 
     console.log(`[+] ${eventName} olayı başarıyla yüklendi.`);
@@ -211,6 +306,13 @@ for (let eventName of fs.readdirSync("./events")) {
 
 
 client.once("ready", async () => {
+  // shard.js ile açılıyorsa global komut kaydı ve zamanlayıcılar SADECE shard 0'da çalışsın.
+  // (Shard sayısı artırılırsa her shard aynı PUT'u yapıp komutları iki kez kaydetmesin.)
+  if (client.shard && !client.shard.ids.includes(0)) {
+    console.log(`[i] Shard ${client.shard.ids.join(",")} hazır — global kayıt shard 0 tarafından yapılacak.`);
+    return;
+  }
+
   const rest = new REST({ version: '10' }).setToken(config.token);
   
   
@@ -235,33 +337,62 @@ client.once("ready", async () => {
   }
 
   try {
-    // Slash komutları global kaydet: bot hangi sunucuya eklenirse eklensin çalışır
+    // Slash komutları SADECE global kaydet: bot hangi sunucuya eklenirse eklensin çalışır.
+    // PUT, tüm global komutları yenisiyle değiştirir (eski/tekrar eden kayıtlar silinir).
     const commandBody = client.commands.map(({ execute, autocomplete, ...cmd }) => cmd);
 
     if (commandBody.length > 100) {
       console.warn(`[!] ${commandBody.length} komut var, Discord global limiti 100. Fazla komutlar kaydedilemeyebilir.`);
     }
 
-    // PUT, tüm global komutları yenisiyle değiştirir (eski komutlar otomatik silinir)
     await rest.put(Routes.applicationCommands(client.user.id), {
       body: commandBody,
     });
     console.log(`[+] ${commandBody.length} slash komutu global olarak kaydedildi (tüm sunucular).`);
 
-    // guildId doluysa o sunucuya da kaydet (komutlar anında görünsün diye)
-    if (config.guildId) {
-      await rest.put(Routes.applicationGuildCommands(client.user.id, config.guildId), {
-        body: commandBody,
-      });
-      console.log(`[+] ${commandBody.length} slash komutu ayrıca sunucuya (${config.guildId}) kaydedildi.`);
+    // Ek güvenlik: Geçmişte oluşmuş aynı isimli global kayıtları bul ve fazlalarını sil.
+    // Böylece Discord'da bir komut iki kez görünse bile açılışta tek kala kalır.
+    try {
+      const globalKayitlar = await rest.get(Routes.applicationCommands(client.user.id));
+      const gorulen = new Map();
+      for (const k of globalKayitlar) {
+        if (gorulen.has(k.name)) {
+          await rest.delete(Routes.applicationCommand(client.user.id, k.id));
+          console.log(`[+] Tekrar eden global komut silindi: /${k.name}`);
+        } else {
+          gorulen.set(k.name, k.id);
+        }
+      }
+    } catch (err) {
+      console.warn("[!] Global komut tekrar kontrolü yapılamadı:", err?.rawError?.message || err.message);
     }
 
-    console.log(`${client.user.tag} Aktif! ${emoji.kbdOK}`); // Bot aktif olduğunda konsola basılır
+    // ÇİFT GÖRÜNME SORUNU: Aynı komut hem global hem guild'de kayıtlıysa Discord
+    // komut listesinde iki kez gösterir. Bu yüzden botun bulunduğu TÜM sunuculardaki
+    // eski guild komutlarını sil. config.guildId boş olsa bile botun bulunduğu
+    // sunucular client.guilds.cache'den alınır; böylece hiçbir eski kayıt kalmaz.
+    const guildIds = new Set();
+    if (config.guildId) guildIds.add(config.guildId);
+    for (const g of client.guilds.cache.values()) guildIds.add(g.id);
+
+    for (const gid of guildIds) {
+      try {
+        await rest.put(Routes.applicationGuildCommands(client.user.id, gid), {
+          body: [],
+        });
+        console.log(`[+] Eski guild slash komutları temizlendi (${gid}).`);
+      } catch (err) {
+        console.warn(`[!] ${gid} guild komutları temizlenemedi:`, err?.rawError?.message || err.message);
+      }
+    }
+    console.log("[+] Guild temizliği tamamlandı. Artık komutlar sadece global kayıtlı.");
+
+    console.log(`${client.user.tag} Aktif! <a:onay_2:1572348789304332470>`); // Bot aktif olduğunda konsola basılır
     db.set("botAcilis_", Date.now());
 
 
   } catch (error) {
-    console.error("[x] Bot hazır olurken bir hata oluştu:", error);
+    console.error("[x] Slash komutları kaydedilirken bir hata oluştu:", error);
   }
 });
 
@@ -307,7 +438,7 @@ async function komutCalistir(interaction, komutIsmi, komutFonksiyonu) {
       kanal.send({
         embeds: [
           new EmbedBuilder()
-            .setTitle(emoji.carpi + " Komut Hatası")
+            .setTitle("<:carpi:1573710006044590201>" + " Komut Hatası")
             .setColor("Red")
             .addFields(
               { name: "Komutu Kullanan", value: `${interaction.user.tag} (${interaction.user.id})`, inline: false },
@@ -330,7 +461,7 @@ process.on('uncaughtException', async (err) => {
     kanal.send({
       embeds: [
         new EmbedBuilder()
-          .setTitle(emoji.carpi + " Yakalanmayan Hata")
+          .setTitle("<:carpi:1573710006044590201>" + " Yakalanmayan Hata")
           .setColor("Red")
           .setDescription(`\`\`\`js\n${err.stack?.slice(0, 1900) || err.message}\n\`\`\``)
           .setTimestamp()
@@ -346,7 +477,7 @@ process.on('unhandledRejection', async (err) => {
     kanal.send({
       embeds: [
         new EmbedBuilder()
-          .setTitle(emoji.kbdWarn + " Yakalanmayan Promise Hatası")
+          .setTitle("⚠️" + " Yakalanmayan Promise Hatası")
           .setColor("Orange")
           .setDescription(`\`\`\`js\n${(err?.stack || err)?.toString().slice(0, 1900)}\n\`\`\``)
           .setTimestamp()
@@ -362,7 +493,7 @@ client.on('error', async (err) => {
     kanal.send({
       embeds: [
         new EmbedBuilder()
-          .setTitle(emoji.kbdWarn + " Discord.js Hatası")
+          .setTitle("⚠️" + " Discord.js Hatası")
           .setColor("DarkRed")
           .setDescription(`\`\`\`js\n${(err.stack || err.message || err).toString().slice(0, 1900)}\n\`\`\``)
           .setTimestamp()
@@ -378,7 +509,7 @@ client.on('warn', async (info) => {
     kanal.send({
       embeds: [
         new EmbedBuilder()
-          .setTitle(emoji.kbdWarn + " Uyarı")
+          .setTitle("⚠️" + " Uyarı")
           .setColor("Yellow")
           .setDescription(`\`\`\`\n${info.toString().slice(0, 1900)}\n\`\`\``)
           .setTimestamp()
@@ -406,7 +537,7 @@ client.on('warn', async (info) => {
             .setDescription("Log sistemi başarıyla **sıfırlandı**!")
             .setColor("Green")
 
-        if (!interaction.member.permissions.has(Discord.PermissionsBitField.Flags.ManageChannels)) return interaction.reply({ embeds: [yetkii], ephemeral: true })
+        if (!interaction.member.permissions.has(Discord.PermissionsBitField.Flags.ManageChannels)) return await interaction.reply({ embeds: [yetkii], ephemeral: true }).catch(() => {})
 
         db.delete(`mesaj-log_${interaction.guild.id}`)
         db.delete(`kanal-log_${interaction.guild.id}`)
@@ -414,7 +545,7 @@ client.on('warn', async (info) => {
         db.delete(`emoji-log_${interaction.guild.id}`)
         db.delete(`sunucu-log_${interaction.guild.id}`)
         db.delete(`gelen-giden-log_${interaction.guild.id}`)
-        return interaction.reply({ embeds: [embed1], ephemeral: true })
+        return await interaction.reply({ embeds: [embed1], ephemeral: true }).catch(() => {})
     }
 })
 
@@ -445,9 +576,9 @@ client.on('interactionCreate', async interaction => {
             .setTitle("Yetersiz Yetki!")
             .setDescription("Bu komutu kullanabilmek için `Yönetici` yetkisine ihtiyacın var!")
             .setColor("Red")
-        if (!interaction.member.permissions.has(Discord.PermissionsBitField.Flags.ManageChannels)) return interaction.reply({ embeds: [yetki], ephemeral: true });
+        if (!interaction.member.permissions.has(Discord.PermissionsBitField.Flags.ManageChannels)) return await interaction.reply({ embeds: [yetki], ephemeral: true }).catch(() => {});
 
-        interaction.reply({ embeds: [mesaj], ephemeral: true })
+        await interaction.reply({ embeds: [mesaj], ephemeral: true }).catch(() => {})
     }
 })
 
@@ -479,36 +610,38 @@ client.on('messageDelete', async (message) => {
     }
 });
 client.on(Discord.Events.GuildUpdate, async (oldGuild, newGuild) => {
-    if (oldGuild.name === newGuild.name && oldGuild.region === newGuild.region && oldGuild.afkChannelID === newGuild.afkChannelID) {
-        return; 
+    try {
+        if (oldGuild.name === newGuild.name && oldGuild.region === newGuild.region && oldGuild.afkChannelId === newGuild.afkChannelId) return;
+
+        const sunucuLog = db.get(`sunucu-log_${newGuild.id}`);
+        if (!sunucuLog) return;
+
+        const alanlar = [];
+        if (oldGuild.name !== newGuild.name) {
+            alanlar.push({ name: 'Eski Sunucu Adı', value: oldGuild.name, inline: true });
+            alanlar.push({ name: 'Yeni Sunucu Adı', value: newGuild.name, inline: true });
+        }
+        if (oldGuild.region !== newGuild.region) {
+            alanlar.push({ name: 'Eski Sunucu Bölgesi', value: String(oldGuild.region || 'Yok'), inline: true });
+            alanlar.push({ name: 'Yeni Sunucu Bölgesi', value: String(newGuild.region || 'Yok'), inline: true });
+        }
+        if (oldGuild.afkChannelId !== newGuild.afkChannelId) {
+            alanlar.push({ name: 'Eski AFK Kanalı', value: oldGuild.afkChannel?.name || 'Yok', inline: true });
+            alanlar.push({ name: 'Yeni AFK Kanalı', value: newGuild.afkChannel?.name || 'Yok', inline: true });
+        }
+        if (!alanlar.length) return;
+
+        const embed = new EmbedBuilder()
+            .setTitle('Sunucu Bilgileri Güncellendi')
+            .setColor('Blue')
+            .addFields(alanlar)
+            .setTimestamp();
+
+        const kanal = client.channels.cache.get(sunucuLog);
+        if (kanal?.isTextBased()) await kanal.send({ embeds: [embed] }).catch(() => {});
+    } catch (err) {
+        console.error('Sunucu güncelleme logu hatası:', err.message);
     }
-
-    const sunucuLog = db.get(`sunucu-log_${newGuild.id}`);
-    if (!sunucuLog) return;
-
-    const embed = new Discord.MessageEmbed()
-        .setTitle(`Sunucu Bilgileri Güncellendi`)
-        .setColor('Blue')
-        .setTimestamp();
-
-    if (oldGuild.name !== newGuild.name) {
-        embed.addField('Eski Sunucu Adı', oldGuild.name, true);
-        embed.addField('Yeni Sunucu Adı', newGuild.name, true);
-    }
-
-    if (oldGuild.region !== newGuild.region) {
-        embed.addField('Eski Sunucu Bölgesi', oldGuild.region, true);
-        embed.addField('Yeni Sunucu Bölgesi', newGuild.region, true);
-    }
-
-    if (oldGuild.afkChannelID !== newGuild.afkChannelID) {
-        const oldAfkChannel = oldGuild.afkChannel ? oldGuild.afkChannel.name : 'Yok';
-        const newAfkChannel = newGuild.afkChannel ? newGuild.afkChannel.name : 'Yok';
-        embed.addField('Eski AFK Kanalı', oldAfkChannel, true);
-        embed.addField('Yeni AFK Kanalı', newAfkChannel, true);
-    }
-
-    client.channels.cache.get(sunucuLog).send({ embeds: [embed] });
 });
 client.on(Discord.Events.MessageUpdate, async (oldMessage, newMessage) => {
     if (!newMessage.author || newMessage.author.bot) return;

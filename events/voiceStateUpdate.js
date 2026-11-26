@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Events, ChannelType, PermissionsBitField } = require("discord.js");
 const db = require("croxydb");
 const config = require("../config.json");
@@ -25,7 +24,7 @@ module.exports = {
       member &&
       !member.user.bot
     ) {
-      const odaIsim = `║${emoji.kbdUser} ${member.displayName}`.slice(0, 100);
+      const odaIsim = `║<:uye:1573466419541180436> ${member.displayName}`.slice(0, 100);
 
       const ozelOda = await newState.guild.channels.create({
         name: odaIsim,
