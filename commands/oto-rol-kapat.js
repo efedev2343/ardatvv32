@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder, PermissionsBitField } = require("discord.js");
 const db = require("croxydb");
 
@@ -10,10 +9,10 @@ module.exports = {
   run: async (client, interaction) => {
  
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageRoles)) {
-      return interaction.reply({
-        content: emoji.carpi + "  | Rolleri Yönet yetkiniz yok!",
+      return await interaction.reply({
+        content: "<:carpi:1573710006044590201>" + "  | Rolleri Yönet yetkiniz yok!",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
    
@@ -21,10 +20,10 @@ module.exports = {
     const botRolVerisi = db.fetch(`botrol_${interaction.guild.id}`);
 
     if (!otoRolVerisi || !botRolVerisi) {
-      return interaction.reply({
-        content: emoji.kbdWarn + "  | Oto-rol sistemi zaten kapalı veya veriler bulunamadı.",
+      return await interaction.reply({
+        content: "⚠️" + "  | Oto-rol sistemi zaten kapalı veya veriler bulunamadı.",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
     db.delete(`otorol_${interaction.guild.id}`);
@@ -34,11 +33,11 @@ module.exports = {
     const embed = new EmbedBuilder()
       .setColor("Green")
       .setTitle("Oto-Rol Sistemi Kapatıldı!")
-      .setDescription(emoji.tik + "  | Oto-Rol başarıyla devre dışı bırakıldı ve tüm ayarlar silindi.")
+      .setDescription("<a:onay_2:1572348789304332470>" + "  | Oto-Rol başarıyla devre dışı bırakıldı ve tüm ayarlar silindi.")
       .setFooter({
         text: "Oto-rol sistemi hakkında daha fazla bilgi için yardım komutlarına bakabilirsiniz.",
       });
 
-    interaction.reply({ embeds: [embed] });
+    await interaction.reply({ embeds: [embed] }).catch(() => {});
   },
 };

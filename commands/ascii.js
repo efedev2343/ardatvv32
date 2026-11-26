@@ -21,7 +21,7 @@ module.exports = {
     figlet(yazi, (err, asciiText) => {
       if (err) {
         console.log(err);
-        return interaction.reply("Bir hata oluştu. Lütfen tekrar deneyin.");
+        return interaction.reply("Bir hata oluştu. Lütfen tekrar deneyin.").catch(() => {});
       }
 
       
@@ -31,7 +31,7 @@ module.exports = {
         .setDescription(`\`\`\`${asciiText}\`\`\``)
         .setFooter({ text: "ASCII yazısı başarıyla oluşturuldu!" });
 
-      interaction.reply({ embeds: [asciiEmbed] });
+      interaction.reply({ embeds: [asciiEmbed] }).catch(() => {});
     });
   },
 };

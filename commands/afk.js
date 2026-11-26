@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Client, AttachmentBuilder } = require("discord.js");
 const db = require("croxydb");
 const { createCanvas, loadImage } = require('canvas');
@@ -95,12 +94,12 @@ module.exports = {
 
     
     ctx.font = '30px "Arial"';
-    wrapText(ctx, `${emoji.kbdOyun} Sebep: ${sebep}`, 400, 240, 500, 35);
+    wrapText(ctx, `💤 Sebep: ${sebep}`, 400, 240, 500, 35);
 
     
     ctx.font = '25px "Arial"';
     const now = new Date();
-    ctx.fillText(`${emoji.kbdSaat} ${now.toLocaleDateString()} - ${now.toLocaleTimeString()}`, 400, 330);
+    ctx.fillText(`⏰ ${now.toLocaleDateString()} - ${now.toLocaleTimeString()}`, 400, 330);
 
     ctx.font = 'italic 20px "Arial"';
     ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
@@ -110,10 +109,10 @@ module.exports = {
     const attachment = new AttachmentBuilder(canvas.toBuffer(), { name: 'afk-card.png' });
 
     
-    interaction.reply({ 
+    await interaction.reply({ 
       content: ``,
       files: [attachment]
-    });
+    }).catch(() => {});
   }
 };
 

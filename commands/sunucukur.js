@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { PermissionsBitField, ChannelType, EmbedBuilder } = require("discord.js");
 const db = require('croxydb');
 const Discord = require('discord.js');
@@ -11,7 +10,7 @@ module.exports = {
     options: [],
     run: async(client, interaction) => {
 
-        if(interaction.user.id !== interaction.guild.ownerId) return interaction.reply(emoji.carpi + '  | Bu komutu sadece **sunucu sahibi** kullanabilir!')
+        if(interaction.user.id !== interaction.guild.ownerId) return await interaction.reply("<:carpi:1573710006044590201>" + '  | Bu komutu sadece **sunucu sahibi** kullanabilir!').catch(() => {})
 
         if (interaction.guild.features.includes('COMMUNITY')) {
             const errorEmbed = new EmbedBuilder()
@@ -19,7 +18,7 @@ module.exports = {
                 .setTitle('Hata')
                 .setDescription('Bu sunucu bir Topluluk sunucusu olduğu için bu işlemi gerçekleştiremiyorum.')
             
-            return interaction.reply({ embeds: [errorEmbed], ephemeral: true });
+            return await interaction.reply({ embeds: [errorEmbed], ephemeral: true }).catch(() => {});
         }
 
         const row = new Discord.ActionRowBuilder()
@@ -39,6 +38,6 @@ module.exports = {
         const embed = new EmbedBuilder()
             .setDescription(`Sunucuyu kurmak istediğinden emin misin? Sunucudaki bütün kanallar ve roller silinecek.`)
 
-        interaction.reply({ embeds: [embed], components: [row] })
+        await interaction.reply({ embeds: [embed], components: [row] }).catch(() => {})
     }
 };

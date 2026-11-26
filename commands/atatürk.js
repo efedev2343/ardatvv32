@@ -1,5 +1,4 @@
 const { Client, EmbedBuilder } = require("discord.js");
-const emoji = require("../emoji.js");
 
 // Sabit Atatürk resimlerini içeren dizi
 function getAtaturkResimleri() {
@@ -30,14 +29,14 @@ module.exports = {
         .setImage(randomResim) 
         .setFooter({ text: "Her zaman ileri!" });
 
-      interaction.reply({ embeds: [embed], ephemeral: false });
+      await interaction.reply({ embeds: [embed], ephemeral: false }).catch(() => {});
     } catch (err) {
       console.error("Bir hata oluştu:", err);
 
-      interaction.reply({
-        content: `${emoji.carpi}  | Atatürk resmi alınırken bir hata oluştu.`,
+      await interaction.reply({
+        content: `<:carpi:1573710006044590201>  | Atatürk resmi alınırken bir hata oluştu.`,
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
   },
 };

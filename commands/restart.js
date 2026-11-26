@@ -11,11 +11,11 @@ module.exports = {
     run: async (client, interaction) => {
         // Komutu kullanan kişinin bot sahibi olup olmadığını kontrol et
         if (interaction.user.id !== BOT_OWNER_ID) {
-            return interaction.reply({ content: "Bu kod sadece bot sahbi özel", ephemeral: true });
+            return await interaction.reply({ content: "Bu kod sadece bot sahbi özel", ephemeral: true }).catch(() => {});
         }
 
         // Kullanıcıya botun yeniden başlatılmakta olduğunu bildir
-        await interaction.reply({ content: "Bot yeniden başlatılıyor...", ephemeral: true });
+        await interaction.reply({ content: "Bot yeniden başlatılıyor...", ephemeral: true }).catch(() => {});
         process.exit(); // Botu kapat ve yeniden başlat
     }
 };

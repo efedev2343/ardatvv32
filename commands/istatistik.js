@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder } = require("discord.js");
 const config = require("../config.json");
 const moment = require("moment");
@@ -23,56 +22,56 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor("#5865F2")
-      .setTitle(emoji.kbdNews + " Bot İstatistikleri")
+      .setTitle("📰" + " Bot İstatistikleri")
       .setThumbnail(client.user.displayAvatarURL())
       .addFields(
         {
-          name: emoji.kbdSaat + " Çalışma Süresi",
+          name: "⏰" + " Çalışma Süresi",
           value: uptime,
           inline: true
         },
         {
-          name: emoji.kbdNews + " Bellek Kullanımı",
+          name: "📰" + " Bellek Kullanımı",
           value: `${(process.memoryUsage().heapUsed / 1024 / 1024).toFixed(2)} MB`,
           inline: true
         },
         {
-          name: emoji.kbdUser + " Toplam Kullanıcı",
+          name: "<:uye:1573466419541180436>" + " Toplam Kullanıcı",
           value: totalUsers.toLocaleString(),
           inline: true
         },
         {
-          name: emoji.kbdDiscordLink + " Sunucu Sayısı",
+          name: "<:link:1573709734693961859>" + " Sunucu Sayısı",
           value: client.guilds.cache.size.toLocaleString(),
           inline: true
         },
         {
-          name: emoji.kbdZil + " Kanal Sayısı",
+          name: "<a:bildirim:1573708365920469072>" + " Kanal Sayısı",
           value: client.channels.cache.size.toLocaleString(),
           inline: true
         },
         {
-          name: emoji.kbdZil + " Ping",
+          name: "<a:bildirim:1573708365920469072>" + " Ping",
           value: `${client.ws.ping} ms`,
           inline: true
         },
         {
-          name: emoji.kbdCalisma + " Sistem Bilgileri",
+          name: "<:dev:1572351739561119744>" + " Sistem Bilgileri",
           value: `**OS:** ${process.platform} ${process.arch}\n**Node.js:** ${process.version}\n**Discord.js:** v${require("discord.js").version}`,
           inline: false
         },
         {
-          name: emoji.kbdTac + " Bot Sahibi",
+          name: "<:tac:1573708100500721726>" + " Bot Sahibi",
           value: `<@${config["sahip"]}>`,
           inline: false
         }
       )
       .setFooter({
-        text: emoji.kbdOyun + ` Hazırlayan: ${config["sahip-adi"]} ` + emoji.kbdOyun,
+        text: `🎮 Hazırlayan: ${config["sahip-adi"]}`,
         iconURL: interaction.user.displayAvatarURL()
       })
       .setTimestamp();
 
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply({ embeds: [embed] }).catch(() => {});
   }
 };

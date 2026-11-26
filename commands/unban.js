@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Client, EmbedBuilder, PermissionsBitField } = require("discord.js");
 
 module.exports = {
@@ -19,19 +18,19 @@ module.exports = {
         // Botun yetkisini kontrol et
         if (!interaction.guild.members.me.permissions.has(PermissionsBitField.Flags.BanMembers)) {
             console.log("Hata: Botun BanMembers yetkisi yok.");
-            return interaction.reply({ 
-                content: emoji.carpi + " | Botun üyeleri yasaklama yetkisi yok!", 
+            return await interaction.reply({ 
+                content: "<:carpi:1573710006044590201>" + " | Botun üyeleri yasaklama yetkisi yok!", 
                 ephemeral: true 
-            });
+            }).catch(() => {});
         }
 
         // Kullanıcının yetkisini kontrol et
         if (!interaction.member.permissions.has(PermissionsBitField.Flags.BanMembers)) {
             console.log("Hata: Kullanıcının BanMembers yetkisi yok.");
-            return interaction.reply({ 
-                content: emoji.carpi + " | Üyeleri yasaklama yetkin yok!", 
+            return await interaction.reply({ 
+                content: "<:carpi:1573710006044590201>" + " | Üyeleri yasaklama yetkin yok!", 
                 ephemeral: true 
-            });
+            }).catch(() => {});
         }
 
         const userId = interaction.options.getString("id");
@@ -40,10 +39,10 @@ module.exports = {
         // ID'nin geçerli bir formatta olduğunu kontrol et
         if (!/^\d{17,20}$/.test(userId)) {
             console.log("Hata: Geçersiz kullanıcı ID formatı.");
-            return interaction.reply({ 
-                content: emoji.carpi + " | Geçersiz kullanıcı ID formatı! Lütfen 17-20 haneli bir ID girin.", 
+            return await interaction.reply({ 
+                content: "<:carpi:1573710006044590201>" + " | Geçersiz kullanıcı ID formatı! Lütfen 17-20 haneli bir ID girin.", 
                 ephemeral: true 
-            });
+            }).catch(() => {});
         }
 
         try {
@@ -53,10 +52,10 @@ module.exports = {
 
             if (!ban) {
                 console.log(`Hata: Kullanıcı (${userId}) yasaklı değil.`);
-                return interaction.reply({ 
-                    content: emoji.carpi + " | Belirtilen ID'ye sahip kullanıcı yasaklı değil!", 
+                return await interaction.reply({ 
+                    content: "<:carpi:1573710006044590201>" + " | Belirtilen ID'ye sahip kullanıcı yasaklı değil!", 
                     ephemeral: true 
-                });
+                }).catch(() => {});
             }
 
             // Yasağı kaldır
@@ -65,21 +64,20 @@ module.exports = {
 
             const successEmbed = new EmbedBuilder()
                 .setColor("Green")
-                .setDescription(`${emoji.tik} | Başarıyla <@${userId}> adlı kullanıcının yasağını kaldırdım.`)
-                .setImage("https://media1.tenor.com/m/vai_KB4fOVEAAAAC/tensei.gif");
+                .setDescription(`<a:onay_2:1572348789304332470> | Başarıyla <@${userId}> adlı kullanıcının yasağını kaldırdım.`)
 
             console.log("Başarı embed'i gönderildi.");
-            await interaction.reply({ embeds: [successEmbed] });
+            await interaction.reply({ embeds: [successEmbed] }).catch(() => {});
 
         } catch (error) {
             console.error("Hata Detayı:", error.message, error.stack);
 
             const errorEmbed = new EmbedBuilder()
                 .setColor("Red")
-                .setDescription(emoji.carpi + " | Yasağı kaldırmaya çalışırken bir hata oluştu.")
+                .setDescription("<:carpi:1573710006044590201>" + " | Yasağı kaldırmaya çalışırken bir hata oluştu.")
                 .setFooter({ text: `Hata: ${error.code === 10026 ? "Kullanıcı yasaklı değil veya geçersiz ID" : error.message}` });
 
-            await interaction.reply({ embeds: [errorEmbed], ephemeral: true });
+            await interaction.reply({ embeds: [errorEmbed], ephemeral: true }).catch(() => {});
         }
     },
 };

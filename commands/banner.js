@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder, ButtonBuilder, ActionRowBuilder, ButtonStyle } = require("discord.js");
 const { DiscordBanners } = require("discord-banners");
 const config = require("../config.json");
@@ -42,21 +41,21 @@ module.exports = {
                 name: `${target.username} için özel bir vitrin`,
                 iconURL: target.displayAvatarURL({ dynamic: true }),
             })
-            .setTitle(hasBanner ? [emoji.kbdOyun + " Muhteşem bir banner keşfettik!"] : emoji.kbdNews + " Henüz bir banner yok!")
+            .setTitle(hasBanner ? ["<:oyun:1573710158490767503>" + " Muhteşem bir banner keşfettik!"] : "📰" + " Henüz bir banner yok!")
             .setDescription(
                 hasBanner
-                    ? `${emoji.kbdOyun} **${target.username}**, senin banner'ın gerçekten etkileyici görünüyor! Aşağıda detaylıca inceleyebilirsin.`
-                    : `${emoji.kbdOyun} **${target.username}**, şu anda özel bir banner'ın yok ama merak etme, senin yerini dolduracak hoş bir görsel hazırladık!`
+                    ? `<:oyun:1573710158490767503> **${target.username}**, senin banner'ın gerçekten etkileyici görünüyor! Aşağıda detaylıca inceleyebilirsin.`
+                    : `<:oyun:1573710158490767503> **${target.username}**, şu anda özel bir banner'ın yok ama merak etme, senin yerini dolduracak hoş bir görsel hazırladık!`
             )
             .setImage(bannerURL)
             .addFields(
                 {
-                    name: emoji.kbdUser + " Kullanıcı",
+                    name: "<:uye:1573466419541180436>" + " Kullanıcı",
                     value: `<@${target.id}> (\`${target.tag}\`)`,
                     inline: true,
                 },
                 {
-                    name: emoji.kbdApi + " Kullanıcı ID",
+                    name: "🧩" + " Kullanıcı ID",
                     value: `\`${target.id}\``,
                     inline: true,
                 }
@@ -77,7 +76,7 @@ module.exports = {
                 new ButtonBuilder()
                     .setStyle(ButtonStyle.Link)
                     .setURL(guvenliBanner)
-                    .setLabel(emoji.kbdNews + " Banner'ı Gör / İndir")
+                    .setLabel("📰" + " Banner'ı Gör / İndir")
             );
         }
         if (guvenliDestek) {
@@ -85,13 +84,13 @@ module.exports = {
                 new ButtonBuilder()
                     .setStyle(ButtonStyle.Link)
                     .setURL(guvenliDestek)
-                    .setLabel(emoji.kbdNews + " Destek Sunucusu")
+                    .setLabel("📰" + " Destek Sunucusu")
             );
         }
 
-        return interaction.reply({
+        return await interaction.reply({
             embeds: [embed],
             components: [buttons],
-        });
+        }).catch(() => {});
     },
 };

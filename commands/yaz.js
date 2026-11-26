@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const {
   EmbedBuilder,
   ApplicationCommandType,
@@ -74,12 +73,12 @@ module.exports = {
   ],
 
   run: async (client, interaction) => {
-    await interaction.deferReply({ ephemeral: true });
+    await interaction.deferReply({ ephemeral: true }).catch(() => {});
 
     if (!interaction.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
-      return interaction.editReply({
-        content: emoji.carpi + " Bu komutu kullanmak için **Mesajları Yönet** yetkisine sahip olmalısınız!",
-      });
+      return await interaction.editReply({
+        content: "<:carpi:1573710006044590201>" + " Bu komutu kullanmak için **Mesajları Yönet** yetkisine sahip olmalısınız!",
+      }).catch(() => {});
     }
 
     const userId = interaction.user.id;
@@ -88,9 +87,9 @@ module.exports = {
     const usageCount = croxy.get(dbKey) || 0;
 
     if (usageCount >= 2) {
-      return interaction.editReply({
-        content: emoji.carpi + " Bu komutu günde en fazla 2 kez kullanabilirsiniz. Lütfen yarın tekrar deneyin.",
-      });
+      return await interaction.editReply({
+        content: "<:carpi:1573710006044590201>" + " Bu komutu günde en fazla 2 kez kullanabilirsiniz. Lütfen yarın tekrar deneyin.",
+      }).catch(() => {});
     }
 
     const channel = interaction.options.getChannel("kanal") || interaction.channel;
@@ -120,24 +119,24 @@ module.exports = {
     const selectedColor = colorMap[colorName] || Colors.Blue;
 
     if (!channel.isTextBased()) {
-      return interaction.editReply({
-        content: emoji.kbdWarn + " Belirtilen kanal bir metin kanalı değil!",
-      });
+      return await interaction.editReply({
+        content: "⚠️" + " Belirtilen kanal bir metin kanalı değil!",
+      }).catch(() => {});
     }
 
     if (!channel.permissionsFor(client.user).has(PermissionFlagsBits.SendMessages)) {
-      return interaction.editReply({
-        content: emoji.kbdWarn + " Bu kanala mesaj gönderme yetkim yok!",
-      });
+      return await interaction.editReply({
+        content: "⚠️" + " Bu kanala mesaj gönderme yetkim yok!",
+      }).catch(() => {});
     }
 
     try {
       let content = "";
       if (mention) {
         if (!mention.match(/^<@!?(\d+)>|(\d+)$/)) {
-          return interaction.editReply({
-            content: emoji.kbdWarn + " Geçersiz etiket formatı! Lütfen bir kullanıcı/rol etiketi veya ID girin.",
-          });
+          return await interaction.editReply({
+            content: "⚠️" + " Geçersiz etiket formatı! Lütfen bir kullanıcı/rol etiketi veya ID girin.",
+          }).catch(() => {});
         }
         content += mention + " ";
       }
@@ -168,13 +167,13 @@ module.exports = {
       }, 86400000);
 
       await interaction.editReply({
-        content: `${emoji.tik} Mesaj başarıyla ${channel} kanalına gönderildi. (Renk: ${colorName})\nKalan kullanım hakkınız: ${1 - usageCount}/2`,
-      });
+        content: `<a:onay_2:1572348789304332470> Mesaj başarıyla ${channel} kanalına gönderildi. (Renk: ${colorName})\nKalan kullanım hakkınız: ${1 - usageCount}/2`,
+      }).catch(() => {});
     } catch (error) {
       console.error("Mesaj gönderilirken hata:", error);
       await interaction.editReply({
-        content: emoji.kbdWarn + " Mesaj gönderilirken bir hata oluştu: " + error.message,
-      });
+        content: "⚠️" + " Mesaj gönderilirken bir hata oluştu: " + error.message,
+      }).catch(() => {});
     }
   },
 };

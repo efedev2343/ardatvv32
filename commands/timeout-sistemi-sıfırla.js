@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder, PermissionsBitField } = require("discord.js");
 const db = require("croxydb");
 const Discord = require("discord.js");
@@ -13,10 +12,10 @@ module.exports = {
     // Kullanıcıya yetki kontrolü yapılır
     const yetkiEmbed = new Discord.EmbedBuilder()
       .setColor("Red")
-      .setDescription(emoji.carpi + "  | Bu komutu kullanabilmek için `Yönetici` yetkisine sahip olmalısın!");
+      .setDescription("<:carpi:1573710006044590201>" + "  | Bu komutu kullanabilmek için `Yönetici` yetkisine sahip olmalısın!");
 
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
-      return interaction.reply({ embeds: [yetkiEmbed], ephemeral: true });
+      return interaction.reply({ embeds: [yetkiEmbed], ephemeral: true }).catch(() => {});
     }
 
     // Timeout sistemi veritabanında mevcut mu?
@@ -25,9 +24,9 @@ module.exports = {
     if (!timeoutAktif) {
       const mevcutDegerEmbed = new EmbedBuilder()
         .setColor("Yellow")
-        .setDescription(emoji.kbdWarn + "  | Timeout sistemi zaten sıfırlanmış!");
+        .setDescription("⚠️" + "  | Timeout sistemi zaten sıfırlanmış!");
 
-      return interaction.reply({ embeds: [mevcutDegerEmbed], ephemeral: true });
+      return interaction.reply({ embeds: [mevcutDegerEmbed], ephemeral: true }).catch(() => {});
     }
 
     // Timeout sistemini sıfırlama işlemi
@@ -35,15 +34,15 @@ module.exports = {
 
     const basariliEmbed = new EmbedBuilder()
       .setColor("Green")
-      .setDescription(emoji.tik + "  | **Timeout Sistemi** başarıyla sıfırlandı!");
+      .setDescription("<a:onay_2:1572348789304332470>" + "  | **Timeout Sistemi** başarıyla sıfırlandı!");
 
     return interaction.reply({ embeds: [basariliEmbed], ephemeral: false }).catch((e) => {
       console.error("Timeout sıfırlama sırasında bir hata oluştu:", e);
       const hataEmbed = new EmbedBuilder()
         .setColor("Red")
-        .setDescription(emoji.carpi + "  | Timeout sistemi sıfırlanırken bir hata oluştu. Lütfen tekrar deneyin.");
+        .setDescription("<:carpi:1573710006044590201>" + "  | Timeout sistemi sıfırlanırken bir hata oluştu. Lütfen tekrar deneyin.");
 
-      interaction.reply({ embeds: [hataEmbed], ephemeral: true });
+      interaction.reply({ embeds: [hataEmbed], ephemeral: true }).catch(() => {});
     });
   }
 };

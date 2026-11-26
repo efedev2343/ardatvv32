@@ -15,30 +15,30 @@ module.exports = {
                          interaction.user.id === interaction.guild.ownerId;
 
     if (!hasPermission) {
-      return interaction.reply({
+      return await interaction.reply({
         content: "Bu komutu kullanmak için sunucu sahibi veya yönetici olmalısınız!",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
     // Botun emoji görme izni kontrolü
     if (!interaction.guild.members.me.permissions.has(PermissionsBitField.Flags.ViewGuildInsights)) {
-      return interaction.reply({
+      return await interaction.reply({
         content: "Botun 'Sunucu Emojilerini Görüntüleme' iznine ihtiyacı var!",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
-    await interaction.deferReply(); // İşlem uzun sürebilir
+    await interaction.deferReply().catch(() => {}); // İşlem uzun sürebilir
 
     try {
       const zip = new AdmZip();
       const emojis = interaction.guild.emojis.cache;
 
       if (emojis.size === 0) {
-        return interaction.editReply({
+        return await interaction.editReply({
           content: "Bu sunucuda emoji bulunmuyor!",
-        });
+        }).catch(() => {});
       }
 
       // Geçici klasör oluştur
@@ -80,7 +80,7 @@ module.exports = {
       await interaction.editReply({
         embeds: [embed],
         files: [zipFileName],
-      });
+      }).catch(() => {});
 
       // Temizleme
       await fs.rm(tempDir, { recursive: true, force: true });
@@ -90,7 +90,7 @@ module.exports = {
       console.error(error);
       await interaction.editReply({
         content: "Emojileri indirirken hata oluştu. Tekrar deneyin.",
-      });
+      }).catch(() => {});
     }
   },
 };

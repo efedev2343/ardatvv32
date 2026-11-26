@@ -1,5 +1,4 @@
 const { Client, EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
-const emoji = require("../emoji.js");
 const config = require("../config.json");
 const guvenliURL = (v) => (typeof v === "string" && /^https?:\/\/[^\s]+$/i.test(v.trim()) ? v.trim() : null);
 
@@ -11,7 +10,7 @@ module.exports = {
 
   run: async (client, interaction) => {
     try {
-      await interaction.deferReply({ ephemeral: false });
+      await interaction.deferReply({ ephemeral: false }).catch(() => {});
 
       const commands = Array.from(client.commands.values());
 
@@ -26,9 +25,9 @@ module.exports = {
         Her kategori, ilgili komutlar hakkında detaylı bilgi ve kullanım örnekleri içerir.
         
         **Bot İstatistikleri:**
-        > ${emoji.kbdCommands} **Komut Sayısı:** ${commands.length}
-        > ${emoji.kbdPing} **Ping:** ${client.ws.ping}ms
-        > ${emoji.kbdUptime} **Çalışma Süresi:** ${formatUptime(process.uptime())}
+        > <:dosya:1572350004830404619> **Komut Sayısı:** ${commands.length}
+        > <a:ping:1572350168207073421> **Ping:** ${client.ws.ping}ms
+        > ⏱️ **Çalışma Süresi:** ${formatUptime(process.uptime())}
         `)
         .setFooter({
           text: `${client.user.username} • v2.1.0`,
@@ -48,37 +47,37 @@ module.exports = {
           {
             label: "Moderasyon",
             value: "moderasyon",
-            emoji: emoji.admin,
+            emoji: "<:yetkili:1573489150533836841>",
             description: "Sunucu yönetim araçları",
           },
           {
             label: "Kullanıcı",
             value: "kullanıcı",
-            emoji: emoji.kbdUser,
+            emoji: "<:uye:1573466419541180436>",
             description: "Kullanıcı komutları",
           },
           {
             label: "Eğlence",
             value: "eglence",
-            emoji: emoji.kbdOyun,
+            emoji: "<:oyun:1573710158490767503>",
             description: "Eğlenceli komutlar",
           },
           {
             label: "Sunucu",
             value: "sunucu",
-            emoji: emoji.kbdAyarlar,
+            emoji: "<:ayar:1572348878663979229>",
             description: "Sunucu yönetimi",
           },
           {
             label: "Bot",
             value: "bot",
-            emoji: emoji.kbdBot2,
+            emoji: "<:bots:1572349347323183254>",
             description: "Bot kontrol komutları",
           },
           {
             label: "Yetkili",
             value: "yetkili",
-            emoji: emoji.kbdCalisma,
+            emoji: "<:dev:1572351739561119744>",
             description: "Yetkili komutları",
           },
         ]);
@@ -88,9 +87,9 @@ module.exports = {
       // "yok" / boş / geçersiz linkler buton eklenmeden önce elenir
       const buttonComponents = [];
       const linkButtons = [
-        { label: "Davet Et", url: guvenliURL(config["bot-davet"]), emoji: emoji.kbdDavet },
-        { label: "Website", url: guvenliURL(config["website"]), emoji: emoji.kbdWebsite },
-        { label: "Destek", url: guvenliURL(config["desteksunucu"]), emoji: emoji.kbdDestek },
+        { label: "Davet Et", url: guvenliURL(config["bot-davet"]), emoji: "<:davet:1573706216570490912>" },
+        { label: "Website", url: guvenliURL(config["website"]), emoji: "<:website:1573704993892995112>" },
+        { label: "Destek", url: guvenliURL(config["desteksunucu"]), emoji: "🆘" },
       ];
       for (const link of linkButtons) {
         if (link.url) {
@@ -108,7 +107,7 @@ module.exports = {
           .setLabel("Komut Listesi")
           .setStyle(ButtonStyle.Secondary)
           .setCustomId(`komut_listesi_${interaction.id}`)
-          .setEmoji(emoji.kbdCommands)
+          .setEmoji("<:dosya:1572350004830404619>")
       );
 
       const buttons = new ActionRowBuilder().addComponents(buttonComponents);
@@ -137,13 +136,13 @@ module.exports = {
               i.reply({
                 content: "Bu menüyü sadece komutu kullanan kişi kullanabilir!",
                 ephemeral: true,
-              })
+              }).catch(() => {})
             );
           }
 
           if (i.isStringSelectMenu()) {
             // Önce onayla, sonra hazırla (3 saniyelik token süresi aşılmasın)
-            await safeReply(i, () => i.deferUpdate());
+            await safeReply(i, () => i.deferUpdate().catch(() => {}));
             const kategori = i.values[0];
             const commands = Array.from(client.commands.values());
 
@@ -156,15 +155,19 @@ module.exports = {
                 Aşağıdaki menüden bir kategori seçerek botun tüm özelliklerini keşfedebilirsiniz.
                 Her kategori, ilgili komutlar hakkında detaylı bilgi ve kullanım örnekleri içerir.
                 
-                📊 **Bot İstatistikleri:**
-                > ${emoji.kbdCommands} **Komut Sayısı:** ${commands.length}
-                > ${emoji.kbdPing} **Ping:** ${client.ws.ping}ms
-                > ${emoji.kbdUptime} **Çalışma Süresi:** ${formatUptime(process.uptime())}
+                <:istatistik:1572352767807197277> **Bot İstatistikleri:**
+                > <:dosya:1572350004830404619> **Komut Sayısı:** ${commands.length}
+                > <a:ping:1572350168207073421> **Ping:** ${client.ws.ping}ms
+                > <a:simsek:1572348989007728743> **Çalışma Süresi:** ${formatUptime(process.uptime())}
+                
+                <:information:1572348681762635776> **Bilgi:** Aşağıdaki menüden kategori seçerek tüm komutları görebilirsin.
+                <:new:1573707116072669348> **Yeni:** Slash komutlar artık tek kayıtlı ve global — tüm sunucularda çalışır.
+                <:dogrulanmis:1572352177710567480> **Durum:** Bot aktif, tüm sistemler çalışıyor.
                 `,
                 color: "#5865F2",
               },
               moderasyon: {
-                title: `${emoji.admin} Moderasyon Komutları`,
+                title: `<:yetkili:1573489150533836841> Moderasyon Komutları`,
                 description: `
                 **Sunucu yönetimi için güçlü moderasyon araçları:**
                 
@@ -186,7 +189,7 @@ module.exports = {
                 color: "#ED4245",
               },
               kullanıcı: {
-                title: `${emoji.kbdUser} Kullanıcı Komutları`,
+                title: `<:uye:1573466419541180436> Kullanıcı Komutları`,
                 description: `
                 **Kullanıcılar için faydalı araçlar:**
                 
@@ -208,7 +211,7 @@ module.exports = {
                 color: "#57F287",
               },
               eglence: {
-                title: `${emoji.kbdOyun} Eğlence Komutları`,
+                title: `<:oyun:1573710158490767503> Eğlence Komutları`,
                 description: `
                 **Eğlenceli vakit geçirmeniz için komutlar:**
                 
@@ -229,7 +232,7 @@ module.exports = {
                 color: "#FEE75C",
               },
               sunucu: {
-                title: `${emoji.kbdAyarlar} Sunucu Yönetimi`,
+                title: `<:ayar:1572348878663979229> Sunucu Yönetimi`,
                 description: `
                 **Sunucunuzu yönetmek için araçlar:**
                 
@@ -250,7 +253,7 @@ module.exports = {
                 color: "#EB459E",
               },
               bot: {
-                title: `${emoji.kbdBot2} Bot Komutları`,
+                title: `<:bots:1572349347323183254> Bot Komutları`,
                 description: `
                 **Bot kontrol ve bilgi komutları:**
                 
@@ -271,7 +274,7 @@ module.exports = {
                 color: "#5865F2",
               },
               yetkili: {
-                title: `${emoji.kbdCalisma} Yetkili Komutları`,
+                title: `<:dev:1572351739561119744> Yetkili Komutları`,
                 description: `
                 **Sadece yetkililer için özel komutlar:**
                 
@@ -308,10 +311,10 @@ module.exports = {
               i.editReply({
                 embeds: [kategoriEmbed],
                 components: i.message.components,
-              })
+              }).catch(() => {})
             );
           } else if (i.isButton()) {
-            await safeReply(i, () => i.deferReply({ ephemeral: true }));
+            await safeReply(i, () => i.deferReply({ ephemeral: true }).catch(() => {}));
             const commands = Array.from(client.commands.values());
 
             // Tüm komutları listelemek için
@@ -361,7 +364,7 @@ module.exports = {
               embeds.push(embed);
             }
 
-            await safeReply(i, () => i.editReply({ embeds }));
+            await safeReply(i, () => i.editReply({ embeds }).catch(() => {}));
           }
         } catch (err) {
           if (![10062, 40060, 10008].includes(err.code)) {
@@ -418,9 +421,9 @@ module.exports = {
         ephemeral: true,
       };
       if (!interaction.replied && !interaction.deferred) {
-        await safeReply(interaction, () => interaction.reply(hataMesaji));
+        await safeReply(interaction, () => interaction.reply(hataMesaji).catch(() => {}));
       } else if (interaction.deferred) {
-        await safeReply(interaction, () => interaction.followUp(hataMesaji));
+        await safeReply(interaction, () => interaction.followUp(hataMesaji).catch(() => {}));
       }
     }
   },

@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder, PermissionsBitField, ActionRowBuilder, StringSelectMenuBuilder } = require("discord.js");
 
 module.exports = {
@@ -6,20 +5,20 @@ module.exports = {
   description: "Bu kanalda silinen son mesajları gösterir.",
   run: async (client, interaction) => {
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) {
-      return interaction.reply({
-        content: emoji.carpi + " Bu komutu kullanabilmek için **Mesajları Yönet** yetkisine sahip olmalısınız!",
+      return await interaction.reply({
+        content: "<:carpi:1573710006044590201>" + " Bu komutu kullanabilmek için **Mesajları Yönet** yetkisine sahip olmalısınız!",
         ephemeral: true
-      });
+      }).catch(() => {});
     }
 
     const snipes = client.snipes.get(interaction.channel.id) || [];
     const userSnipes = snipes.filter(snipe => !snipe.author.bot);
 
     if (userSnipes.length === 0) {
-      return interaction.reply({
-        content: emoji.kbdNews + " Bu kanalda silinen kullanıcı mesajı bulunamadı!",
+      return await interaction.reply({
+        content: "📰" + " Bu kanalda silinen kullanıcı mesajı bulunamadı!",
         ephemeral: true
-      });
+      }).catch(() => {});
     }
 
     const snipe = userSnipes[0];
@@ -29,12 +28,12 @@ module.exports = {
     const embed = new EmbedBuilder()
       .setColor("#ff5252")
       .setAuthor({ name: snipe.author.tag, iconURL: snipe.author.displayAvatarURL({ dynamic: true }) })
-      .setDescription(snipe.content || "*" + emoji.kbdNews + " Mesaj içeriği boştu.*")
+      .setDescription(snipe.content || "*" + "📰" + " Mesaj içeriği boştu.*")
       .addFields(
-        { name: emoji.kbdSaat + " Mesaj Atılma Zamanı", value: sentTime, inline: true },
-        { name: emoji.kbdSaat + " Silinme Süresi", value: timeAgo, inline: true }
+        { name: "⏰" + " Mesaj Atılma Zamanı", value: sentTime, inline: true },
+        { name: "⏰" + " Silinme Süresi", value: timeAgo, inline: true }
       )
-      .setFooter({ text: `${emoji.kbdApi} Kullanıcı ID: ${snipe.author.id}` })
+      .setFooter({ text: `🧩 Kullanıcı ID: ${snipe.author.id}` })
       .setTimestamp();
 
     // Eğer birden fazla snipe varsa, kullanıcı seçim yapabilsin:
@@ -48,7 +47,7 @@ module.exports = {
       const row = new ActionRowBuilder().addComponents(
         new StringSelectMenuBuilder()
           .setCustomId("snipe_select")
-          .setPlaceholder(emoji.kbdCalisma + " Farklı bir silinen mesajı seç...")
+          .setPlaceholder("<:dev:1572351739561119744>" + " Farklı bir silinen mesajı seç...")
           .addOptions(options)
       );
 
@@ -66,15 +65,15 @@ module.exports = {
         const newEmbed = new EmbedBuilder()
           .setColor("#ff5252")
           .setAuthor({ name: chosen.author.tag, iconURL: chosen.author.displayAvatarURL({ dynamic: true }) })
-          .setDescription(chosen.content || "*" + emoji.kbdNews + " Mesaj içeriği boştu.*")
+          .setDescription(chosen.content || "*" + "📰" + " Mesaj içeriği boştu.*")
           .addFields(
-            { name: emoji.kbdSaat + " Mesaj Atılma Zamanı", value: `<t:${Math.floor(chosen.timestamp / 1000)}:f>`, inline: true },
-            { name: emoji.kbdSaat + " Silinme Süresi", value: `<t:${Math.floor(chosen.timestamp / 1000)}:R>`, inline: true }
+            { name: "⏰" + " Mesaj Atılma Zamanı", value: `<t:${Math.floor(chosen.timestamp / 1000)}:f>`, inline: true },
+            { name: "⏰" + " Silinme Süresi", value: `<t:${Math.floor(chosen.timestamp / 1000)}:R>`, inline: true }
           )
-          .setFooter({ text: `${emoji.kbdApi} Kullanıcı ID: ${chosen.author.id}` })
+          .setFooter({ text: `🧩 Kullanıcı ID: ${chosen.author.id}` })
           .setTimestamp();
 
-        await i.update({ embeds: [newEmbed] });
+        await i.update({ embeds: [newEmbed] }).catch(() => {});
       });
 
       collector.on("end", () => {
@@ -82,25 +81,7 @@ module.exports = {
       });
 
     } else {
-      return interaction.reply({ embeds: [embed] });
+      return await interaction.reply({ embeds: [embed] }).catch(() => {});
     }
   },
 };
-
-// Event kısmı (client.js veya ana bot dosyana eklemen yeterli)
-client.snipes = new Map();
-
-client.on("messageDelete", async message => {
-  if (message.partial || !message.guild || !message.channel || message.author?.bot) return;
-
-  const snipes = client.snipes.get(message.channel.id) || [];
-  if (snipes.length >= 10) snipes.pop(); // Son 10 mesajla sınırla
-
-  snipes.unshift({
-    content: message.content,
-    author: message.author,
-    timestamp: message.createdTimestamp
-  });
-
-  client.snipes.set(message.channel.id, snipes);
-});

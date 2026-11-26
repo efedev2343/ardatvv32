@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const {
     EmbedBuilder,
     ApplicationCommandType,
@@ -53,10 +52,10 @@ module.exports = {
 
     run: async (client, interaction) => {
         if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageChannels)) {
-            return interaction.reply({
-                content: emoji.carpi + " | Bu komutu kullanmak için `Kanalları Yönet` yetkisine sahip olmalısınız!",
+            return await interaction.reply({
+                content: "<:carpi:1573710006044590201>" + " | Bu komutu kullanmak için `Kanalları Yönet` yetkisine sahip olmalısınız!",
                 ephemeral: true,
-            });
+            }).catch(() => {});
         }
 
         const kanal = interaction.options.getChannel("kanal");
@@ -65,10 +64,10 @@ module.exports = {
         const yetkiliRol = interaction.options.getRole("yetkilirol");
 
         if (!kanal || !logKanal) {
-            return interaction.reply({
-                content: emoji.carpi + " | Belirtilen kanallar bulunamadı. Lütfen geçerli bir kanal seçin.",
+            return await interaction.reply({
+                content: "<:carpi:1573710006044590201>" + " | Belirtilen kanallar bulunamadı. Lütfen geçerli bir kanal seçin.",
                 ephemeral: true,
-            });
+            }).catch(() => {});
         }
 
         db.set(`destek_sistemi_${interaction.guild.id}`, {
@@ -84,7 +83,7 @@ module.exports = {
             .setDescription(embedMesaj.length > 4096 ? embedMesaj.substring(0, 4093) + "..." : embedMesaj)
             .setColor("#00ff00")
             .addFields({
-                name: emoji.kbdNews + " Nasıl Çalışır?",
+                name: "📰" + " Nasıl Çalışır?",
                 value: "Aşağıdaki butona tıklayarak destek talebi açabilirsiniz. Size özel bir kanal oluşturulacak ve ekibimizle iletişim kurabileceksiniz.",
                 inline: false,
             })
@@ -92,14 +91,13 @@ module.exports = {
                 text: config.footer || "Destek talebi oluşturmak için aşağıdaki butona tıklayın!",
             })
             .setTimestamp()
-            .setImage("https://i.hizliresim.com/orosrif.gif");
 
         const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder()
                 .setCustomId("destek_ac")
                 .setLabel("Destek Talebi Aç")
                 .setStyle(ButtonStyle.Primary)
-                .setEmoji(emoji.kbdNews)
+                .setEmoji("📰")
         );
 
         try {
@@ -111,16 +109,16 @@ module.exports = {
             db.set(`destek_sistemi_${interaction.guild.id}.mesajId`, mesaj.id);
 
             await interaction.reply({
-                content: `${emoji.tik} | Destek sistemi başarıyla ${kanal} kanalına kuruldu! Loglar ${logKanal}'a gönderilecek.` +
+                content: `<a:onay_2:1572348789304332470> | Destek sistemi başarıyla ${kanal} kanalına kuruldu! Loglar ${logKanal}'a gönderilecek.` +
                     (yetkiliRol ? ` Yetkili rolü: ${yetkiliRol}` : ""),
                 ephemeral: true,
-            });
+            }).catch(() => {});
         } catch (error) {
             console.error("Destek sistemi kurulurken hata:", error);
             await interaction.reply({
-                content: emoji.carpi + " | Destek sistemi kurulurken bir hata oluştu. Lütfen kanal izinlerini kontrol edin.",
+                content: "<:carpi:1573710006044590201>" + " | Destek sistemi kurulurken bir hata oluştu. Lütfen kanal izinlerini kontrol edin.",
                 ephemeral: true,
-            });
+            }).catch(() => {});
         }
     },
 };
@@ -136,10 +134,10 @@ client.on("interactionCreate", async (interaction) => {
             if (mevcutKanal) {
                 const kanal = interaction.guild.channels.cache.get(mevcutKanal.kanalId);
                 if (kanal) {
-                    return interaction.reply({
-                        content: `${emoji.carpi} | Zaten açık bir destek talebiniz var: ${kanal}!`,
+                    return await interaction.reply({
+                        content: `<:carpi:1573710006044590201> | Zaten açık bir destek talebiniz var: ${kanal}!`,
                         ephemeral: true,
-                    });
+                    }).catch(() => {});
                 } else {
                     db.delete(`destek_kanal_${interaction.guild.id}_${interaction.user.id}`);
                 }
@@ -165,13 +163,13 @@ client.on("interactionCreate", async (interaction) => {
                     )
                 );
 
-            await interaction.showModal(modal);
+            await interaction.showModal(modal).catch(() => {});
             return;
         }
 
         // Ticket creation modal
         if (interaction.isModalSubmit() && interaction.customId === "destek_talep_modal") {
-            await interaction.deferReply({ ephemeral: true });
+            await interaction.deferReply({ ephemeral: true }).catch(() => {});
 
             const konu = interaction.fields.getTextInputValue("destek_konu");
             let aciklama = interaction.fields.getTextInputValue("destek_aciklama");
@@ -182,16 +180,16 @@ client.on("interactionCreate", async (interaction) => {
 
             const sistemVeri = db.get(`destek_sistemi_${interaction.guild.id}`);
             if (!sistemVeri || !sistemVeri.logKanal) {
-                return interaction.editReply({
-                    content: emoji.carpi + " | Destek sistemi düzgün yapılandırılmamış. Lütfen yetkililere bildirin.",
-                });
+                return await interaction.editReply({
+                    content: "<:carpi:1573710006044590201>" + " | Destek sistemi düzgün yapılandırılmamış. Lütfen yetkililere bildirin.",
+                }).catch(() => {});
             }
 
             const logKanal = interaction.guild.channels.cache.get(sistemVeri.logKanal);
             if (!logKanal) {
-                return interaction.editReply({
-                    content: emoji.carpi + " | Log kanalı bulunamadı. Lütfen yetkililere bildirin.",
-                });
+                return await interaction.editReply({
+                    content: "<:carpi:1573710006044590201>" + " | Log kanalı bulunamadı. Lütfen yetkililere bildirin.",
+                }).catch(() => {});
             }
 
             const yetkiliRol = sistemVeri.yetkiliRol ?
@@ -281,9 +279,9 @@ client.on("interactionCreate", async (interaction) => {
                 });
             } catch (error) {
                 console.error("Kanal oluşturulurken hata:", error);
-                return interaction.editReply({
-                    content: emoji.carpi + " | Destek kanalı oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.",
-                });
+                return await interaction.editReply({
+                    content: "<:carpi:1573710006044590201>" + " | Destek kanalı oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.",
+                }).catch(() => {});
             }
 
             db.set(`destek_kanal_${interaction.guild.id}_${interaction.user.id}`, {
@@ -295,13 +293,13 @@ client.on("interactionCreate", async (interaction) => {
             });
 
             const kanalEmbed = new EmbedBuilder()
-                .setTitle(emoji.kbdNews + " | Yeni Destek Talebi")
+                .setTitle("📰" + " | Yeni Destek Talebi")
                 .setDescription(`Merhaba ${interaction.user}, destek talebiniz oluşturuldu! Ekibimiz en kısa sürede size yardımcı olacak.`)
                 .addFields(
-                    { name: emoji.kbdNews + " Konu", value: `\`${konu}\``, inline: true },
-                    { name: emoji.kbdNews + " Açıklama", value: aciklama, inline: false },
+                    { name: "📰" + " Konu", value: `\`${konu}\``, inline: true },
+                    { name: "📰" + " Açıklama", value: aciklama, inline: false },
                     {
-                        name: emoji.kbdUser + " Kullanıcı",
+                        name: "<:uye:1573466419541180436>" + " Kullanıcı",
                         value: `${interaction.user.tag} (${interaction.user.id})`,
                         inline: true,
                     }
@@ -322,7 +320,7 @@ client.on("interactionCreate", async (interaction) => {
                 )
                 .addFields(
                     {
-                        name: emoji.kbdZil + " Etiketlenen Yetkililer",
+                        name: "<a:bildirim:1573708365920469072>" + " Etiketlenen Yetkililer",
                         value: etiketlenecekYetkililer.length > 0 ? 
                             etiketlenecekYetkililer.map(id => `<@${id}>`).join(' ') : 
                             "Etiketlenen yetkili yok"
@@ -341,37 +339,37 @@ client.on("interactionCreate", async (interaction) => {
                             label: "Talebi Kapat",
                             description: "Destek talebini kapatır ve kanalı siler",
                             value: "kapat",
-                            emoji: emoji.kbdKilit,
+                            emoji: "<:kilit:1573706901051539476>",
                         },
                         {
                             label: "Kanalı Kilitle",
                             description: "Kullanıcının yazmasını engeller",
                             value: "kilitle",
-                            emoji: emoji.kbdCalisma,
+                            emoji: "<:dev:1572351739561119744>",
                         },
                         {
                             label: "Kanalın Kilidini Aç",
                             description: "Kullanıcının tekrar yazmasını sağlar",
                             value: "kilit_ac",
-                            emoji: emoji.acik,
+                            emoji: "<a:onay_2:1572348789304332470>",
                         },
                         {
                             label: "Üye Ekle",
                             description: "Kanal başka bir üye ekler",
                             value: "uye_ekle",
-                            emoji: emoji.tik,
+                            emoji: "<a:onay_2:1572348789304332470>",
                         },
                         {
                             label: "Üye Çıkar",
                             description: "Kanalda bir üyeyi çıkarır",
                             value: "uye_cikar",
-                            emoji: emoji.carpi,
+                            emoji: "<:carpi:1573710006044590201>",
                         },
                         {
                             label: "Talep Bilgisi",
                             description: "Talep detaylarını gösterir",
                             value: "bilgi",
-                            emoji: emoji.kbdNews,
+                            emoji: "📰",
                         },
                     ])
             );
@@ -392,17 +390,17 @@ client.on("interactionCreate", async (interaction) => {
                 });
 
                 const logEmbed = new EmbedBuilder()
-                    .setTitle(emoji.kbdNews + " | Yeni Destek Talebi")
+                    .setTitle("📰" + " | Yeni Destek Talebi")
                     .setDescription(`Yeni bir destek talebi açıldı.`)
                     .addFields(
                         {
-                            name: emoji.kbdUser + " Kullanıcı",
+                            name: "<:uye:1573466419541180436>" + " Kullanıcı",
                             value: `${interaction.user.tag} (${interaction.user.id})`,
                             inline: true,
                         },
-                        { name: emoji.kbdNews + " Konu", value: `\`${konu}\``, inline: true },
-                        { name: emoji.kbdNews + " Açıklama", value: aciklama, inline: false },
-                        { name: emoji.kbdNews + " Kanal", value: `<#${destekKanal.id}>`, inline: true },
+                        { name: "📰" + " Konu", value: `\`${konu}\``, inline: true },
+                        { name: "📰" + " Açıklama", value: aciklama, inline: false },
+                        { name: "📰" + " Kanal", value: `<#${destekKanal.id}>`, inline: true },
                         {
                             name: "🟢 Aktif Yetkililer",
                             value: aktifYetkililer.length > 0 ? 
@@ -411,7 +409,7 @@ client.on("interactionCreate", async (interaction) => {
                             inline: false,
                         },
                         {
-                            name: emoji.kbdZil + " Etiketlenenler",
+                            name: "<a:bildirim:1573708365920469072>" + " Etiketlenenler",
                             value: etiketMesaji || "Etiketlenen yetkili yok",
                             inline: false,
                         }
@@ -423,13 +421,13 @@ client.on("interactionCreate", async (interaction) => {
                 db.set(`destek_cooldown_${interaction.guild.id}_${interaction.user.id}`, Date.now());
 
                 await interaction.editReply({
-                    content: `${emoji.tik} | Destek talebiniz başarıyla oluşturuldu! Lütfen <#${destekKanal.id}> kanalına göz atın.`,
-                });
+                    content: `<a:onay_2:1572348789304332470> | Destek talebiniz başarıyla oluşturuldu! Lütfen <#${destekKanal.id}> kanalına göz atın.`,
+                }).catch(() => {});
             } catch (error) {
                 console.error("Mesaj gönderilirken hata:", error);
                 await interaction.editReply({
-                    content: emoji.carpi + " | Destek talebi oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.",
-                });
+                    content: "<:carpi:1573710006044590201>" + " | Destek talebi oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.",
+                }).catch(() => {});
                 if (destekKanal) {
                     await destekKanal.delete().catch(console.error);
                 }
@@ -450,10 +448,10 @@ client.on("interactionCreate", async (interaction) => {
                 .pop();
 
             if (!kullanıcıId) {
-                return interaction.reply({
-                    content: emoji.carpi + " | Bu kanal bir destek talebine bağlı değil.",
+                return await interaction.reply({
+                    content: "<:carpi:1573710006044590201>" + " | Bu kanal bir destek talebine bağlı değil.",
                     ephemeral: true,
-                });
+                }).catch(() => {});
             }
 
             const selectedValue = interaction.values[0];
@@ -471,18 +469,18 @@ client.on("interactionCreate", async (interaction) => {
                 interaction.member.permissions.has(PermissionsBitField.Flags.ManageChannels);
 
             if (!isYetkili && interaction.user.id !== kullanıcıId) {
-                return interaction.reply({
-                    content: emoji.carpi + " | Bu işlemi gerçekleştirmek için yetkiniz yok!",
+                return await interaction.reply({
+                    content: "<:carpi:1573710006044590201>" + " | Bu işlemi gerçekleştirmek için yetkiniz yok!",
                     ephemeral: true,
-                });
+                }).catch(() => {});
             }
 
             // Close ticket
             if (selectedValue === "kapat") {
-                await interaction.deferReply({ ephemeral: true });
+                await interaction.deferReply({ ephemeral: true }).catch(() => {});
 
                 const closingMessage = await interaction.channel.send({
-                    content: emoji.kbdKilit + " | Destek talebi kapatılıyor, lütfen bekleyin...",
+                    content: "<:kilit:1573706901051539476>" + " | Destek talebi kapatılıyor, lütfen bekleyin...",
                 }).catch(console.error);
 
                 const kanalAdi = interaction.channel.name;
@@ -502,7 +500,7 @@ client.on("interactionCreate", async (interaction) => {
                         await kullanıcı.send({
                             embeds: [
                                 new EmbedBuilder()
-                                    .setTitle(emoji.kbdKilit + " | Destek Talebiniz Kapatıldı")
+                                    .setTitle("<:kilit:1573706901051539476>" + " | Destek Talebiniz Kapatıldı")
                                     .setDescription(
                                         "Destek talebiniz kapatıldı. Yeni bir talep oluşturabilirsiniz!\n\nAşağıda bu destek talebinin tam transkriptini bulabilirsiniz."
                                     )
@@ -525,27 +523,27 @@ client.on("interactionCreate", async (interaction) => {
 
                     if (logKanal) {
                         const logEmbed = new EmbedBuilder()
-                            .setTitle(emoji.kbdKilit + " | Destek Talebi Kapatıldı")
+                            .setTitle("<:kilit:1573706901051539476>" + " | Destek Talebi Kapatıldı")
                             .setDescription(`Bir destek talebi kapatıldı. Transkript ektedir.`)
                             .addFields(
                                 {
-                                    name: emoji.kbdUser + " İşlem Yapan",
+                                    name: "<:uye:1573466419541180436>" + " İşlem Yapan",
                                     value: `${interaction.user.tag} (${interaction.user.id})`,
                                     inline: true,
                                 },
                                 {
-                                    name: emoji.kbdUser + " Kullanıcı",
+                                    name: "<:uye:1573466419541180436>" + " Kullanıcı",
                                     value: `<@${kullanıcıId}>`,
                                     inline: true,
                                 },
-                                { name: emoji.kbdNews + " Kanal", value: kanalAdi, inline: true },
+                                { name: "📰" + " Kanal", value: kanalAdi, inline: true },
                                 {
-                                    name: emoji.kbdSaat + " Süre",
+                                    name: "⏰" + " Süre",
                                     value: `<t:${Math.floor(talep.acilisZamani / 1000)}:R> açıldı`,
                                     inline: true,
                                 },
                                 {
-                                    name: emoji.kbdNews + " Konu",
+                                    name: "📰" + " Konu",
                                     value: talep.konu?.length > 256 ? talep.konu.substring(0, 253) + "..." : talep.konu || "Belirtilmemiş",
                                     inline: true,
                                 }
@@ -560,17 +558,17 @@ client.on("interactionCreate", async (interaction) => {
                     }
 
                     await interaction.channel.send({
-                        content: emoji.tik + " | Destek talebi başarıyla kapatıldı. Kanal kısa süre içinde silinecek.",
+                        content: "<a:onay_2:1572348789304332470>" + " | Destek talebi başarıyla kapatıldı. Kanal kısa süre içinde silinecek.",
                     }).catch(console.error);
 
                     await interaction.editReply({
-                        content: emoji.tik + " | Destek talebi başarıyla kapatıldı.",
-                    });
+                        content: "<a:onay_2:1572348789304332470>" + " | Destek talebi başarıyla kapatıldı.",
+                    }).catch(() => {});
 
                     await interaction.channel.delete().catch(async (error) => {
                         console.error("Kanal silinirken hata:", error);
                         await interaction.channel.send({
-                            content: emoji.carpi + " | Kanal silinirken bir hata oluştu. Lütfen kanalı manuel olarak silin.",
+                            content: "<:carpi:1573710006044590201>" + " | Kanal silinirken bir hata oluştu. Lütfen kanalı manuel olarak silin.",
                         }).catch(console.error);
                     });
 
@@ -578,35 +576,35 @@ client.on("interactionCreate", async (interaction) => {
                 } catch (error) {
                     console.error("Destek talebi kapatılırken hata:", error);
                     await interaction.editReply({
-                        content: emoji.carpi + " | Destek talebi kapatılırken bir hata oluştu. Lütfen tekrar deneyin.",
-                    });
+                        content: "<:carpi:1573710006044590201>" + " | Destek talebi kapatılırken bir hata oluştu. Lütfen tekrar deneyin.",
+                    }).catch(() => {});
                 }
                 return;
             }
             // Lock channel
             else if (selectedValue === "kilitle") {
-                await interaction.deferReply({ ephemeral: true });
+                await interaction.deferReply({ ephemeral: true }).catch(() => {});
                 await interaction.channel.permissionOverwrites.edit(kullanıcıId, {
                     SendMessages: false,
                 });
 
                 await interaction.editReply({
-                    content: emoji.kbdCalisma + " | Destek kanalı kilitlendi. Kullanıcı artık yazamaz.",
-                });
+                    content: "<:dev:1572351739561119744>" + " | Destek kanalı kilitlendi. Kullanıcı artık yazamaz.",
+                }).catch(() => {});
 
                 if (logKanal) {
                     const logEmbed = new EmbedBuilder()
-                        .setTitle(emoji.kbdCalisma + " | Destek Kanalı Kilitlendi")
+                        .setTitle("<:dev:1572351739561119744>" + " | Destek Kanalı Kilitlendi")
                         .setDescription(`Destek kanalı kilitlendi.`)
                         .addFields(
                             {
-                                name: emoji.kbdUser + " Yetkili",
+                                name: "<:uye:1573466419541180436>" + " Yetkili",
                                 value: `${interaction.user.tag} (${interaction.user.id})`,
                                 inline: true,
                             },
-                            { name: emoji.kbdUser + " Kullanıcı", value: `<@${kullanıcıId}>`, inline: true },
+                            { name: "<:uye:1573466419541180436>" + " Kullanıcı", value: `<@${kullanıcıId}>`, inline: true },
                             {
-                                name: emoji.kbdNews + " Kanal",
+                                name: "📰" + " Kanal",
                                 value: `<#${interaction.channel.id}>`,
                                 inline: true,
                             }
@@ -618,28 +616,28 @@ client.on("interactionCreate", async (interaction) => {
             }
             // Unlock channel
             else if (selectedValue === "kilit_ac") {
-                await interaction.deferReply({ ephemeral: true });
+                await interaction.deferReply({ ephemeral: true }).catch(() => {});
                 await interaction.channel.permissionOverwrites.edit(kullanıcıId, {
                     SendMessages: true,
                 });
 
                 await interaction.editReply({
-                    content: emoji.acik + " | Destek kanalı kilidi açıldı. Kullanıcı artık yazabilir.",
-                });
+                    content: "<a:onay_2:1572348789304332470>" + " | Destek kanalı kilidi açıldı. Kullanıcı artık yazabilir.",
+                }).catch(() => {});
 
                 if (logKanal) {
                     const logEmbed = new EmbedBuilder()
-                        .setTitle(emoji.acik + " | Destek Kanalı Kilidi Açıldı")
+                        .setTitle("<a:onay_2:1572348789304332470>" + " | Destek Kanalı Kilidi Açıldı")
                         .setDescription(`Destek kanalı kilidi açıldı.`)
                         .addFields(
                             {
-                                name: emoji.kbdUser + " Yetkili",
+                                name: "<:uye:1573466419541180436>" + " Yetkili",
                                 value: `${interaction.user.tag} (${interaction.user.id})`,
                                 inline: true,
                             },
-                            { name: emoji.kbdUser + " Kullanıcı", value: `<@${kullanıcıId}>`, inline: true },
+                            { name: "<:uye:1573466419541180436>" + " Kullanıcı", value: `<@${kullanıcıId}>`, inline: true },
                             {
-                                name: emoji.kbdNews + " Kanal",
+                                name: "📰" + " Kanal",
                                 value: `<#${interaction.channel.id}>`,
                                 inline: true,
                             }
@@ -664,16 +662,16 @@ client.on("interactionCreate", async (interaction) => {
                         )
                     );
 
-                await interaction.showModal(modal);
+                await interaction.showModal(modal).catch(() => {});
             }
             // Remove member
             else if (selectedValue === "uye_cikar") {
                 const talep = db.get(`destek_kanal_${interaction.guild.id}_${kullanıcıId}`);
                 if (!talep || !talep.yetkililer || talep.yetkililer.length === 0) {
-                    return interaction.reply({
-                        content: emoji.carpi + " | Kanalda çıkarılacak üye bulunamadı.",
+                    return await interaction.reply({
+                        content: "<:carpi:1573710006044590201>" + " | Kanalda çıkarılacak üye bulunamadı.",
                         ephemeral: true,
-                    });
+                    }).catch(() => {});
                 }
 
                 const modal = new ModalBuilder()
@@ -690,40 +688,40 @@ client.on("interactionCreate", async (interaction) => {
                         )
                     );
 
-                await interaction.showModal(modal);
+                await interaction.showModal(modal).catch(() => {});
             }
             // Ticket info
             else if (selectedValue === "bilgi") {
                 const talep = db.get(`destek_kanal_${interaction.guild.id}_${kullanıcıId}`);
                 if (!talep) {
-                    return interaction.reply({
-                        content: emoji.carpi + " | Talep bilgileri bulunamadı.",
+                    return await interaction.reply({
+                        content: "<:carpi:1573710006044590201>" + " | Talep bilgileri bulunamadı.",
                         ephemeral: true,
-                    });
+                    }).catch(() => {});
                 }
 
                 const bilgiEmbed = new EmbedBuilder()
-                    .setTitle(emoji.kbdNews + " | Destek Talebi Bilgileri")
+                    .setTitle("📰" + " | Destek Talebi Bilgileri")
                     .setDescription(`Destek talebi detayları aşağıda yer alıyor.`)
                     .addFields(
-                        { name: emoji.kbdUser + " Kullanıcı", value: `<@${kullanıcıId}>`, inline: true },
+                        { name: "<:uye:1573466419541180436>" + " Kullanıcı", value: `<@${kullanıcıId}>`, inline: true },
                         {
-                            name: emoji.kbdNews + " Konu",
+                            name: "📰" + " Konu",
                             value: `\`${talep.konu?.length > 256 ? talep.konu.substring(0, 253) + "..." : talep.konu || "Belirtilmemiş"}\``,
                             inline: true,
                         },
                         {
-                            name: emoji.kbdNews + " Açıklama",
+                            name: "📰" + " Açıklama",
                             value: talep.aciklama?.length > 1024 ? talep.aciklama.substring(0, 1021) + "..." : talep.aciklama || "Belirtilmemiş",
                             inline: false,
                         },
                         {
-                            name: emoji.kbdSaat + " Açılış Zamanı",
+                            name: "⏰" + " Açılış Zamanı",
                             value: `<t:${Math.floor(talep.acilisZamani / 1000)}:R>`,
                             inline: true,
                         },
                         {
-                            name: emoji.kbdUser + " Eklenen Üyeler",
+                            name: "<:uye:1573466419541180436>" + " Eklenen Üyeler",
                             value: talep.yetkililer?.length > 0 ?
                                 talep.yetkililer.map(id => `<@${id}>`).join(", ") :
                                 "Eklenen üye yok",
@@ -733,14 +731,14 @@ client.on("interactionCreate", async (interaction) => {
                     .setColor("#00ff00")
                     .setTimestamp();
 
-                await interaction.reply({ embeds: [bilgiEmbed], ephemeral: true });
+                await interaction.reply({ embeds: [bilgiEmbed], ephemeral: true }).catch(() => {});
             }
             return;
         }
 
         // Add member modal
         if (interaction.isModalSubmit() && interaction.customId === "destek_uye_ekle_modal") {
-            await interaction.deferReply({ ephemeral: true });
+            await interaction.deferReply({ ephemeral: true }).catch(() => {});
             const uyeId = interaction.fields.getTextInputValue("uye_id");
             const kullanıcıId = Object.keys(db.all())
                 .find(
@@ -760,9 +758,9 @@ client.on("interactionCreate", async (interaction) => {
                 try {
                     const uye = await interaction.guild.members.fetch(uyeId).catch(() => null);
                     if (!uye) {
-                        return interaction.editReply({
-                            content: emoji.carpi + " | Geçersiz kullanıcı ID'si veya kullanıcı sunucuda bulunamadı.",
-                        });
+                        return await interaction.editReply({
+                            content: "<:carpi:1573710006044590201>" + " | Geçersiz kullanıcı ID'si veya kullanıcı sunucuda bulunamadı.",
+                        }).catch(() => {});
                     }
 
                     await interaction.channel.permissionOverwrites.edit(uyeId, {
@@ -779,31 +777,31 @@ client.on("interactionCreate", async (interaction) => {
                     }
 
                     await interaction.editReply({
-                        content: `${emoji.tik} | ${uye} kullanıcısı başarıyla kanala eklendi!`,
-                    });
+                        content: `<a:onay_2:1572348789304332470> | ${uye} kullanıcısı başarıyla kanala eklendi!`,
+                    }).catch(() => {});
 
                     if (logKanal) {
                         const logEmbed = new EmbedBuilder()
-                            .setTitle(emoji.tik + " | Destek Kanalına Üye Eklendi")
+                            .setTitle("<a:onay_2:1572348789304332470>" + " | Destek Kanalına Üye Eklendi")
                             .setDescription(`Destek kanalına yeni bir üye eklendi.`)
                             .addFields(
                                 {
-                                    name: emoji.kbdUser + " Yetkili",
+                                    name: "<:uye:1573466419541180436>" + " Yetkili",
                                     value: `${interaction.user.tag} (${interaction.user.id})`,
                                     inline: true,
                                 },
                                 {
-                                    name: emoji.kbdUser + " Kullanıcı",
+                                    name: "<:uye:1573466419541180436>" + " Kullanıcı",
                                     value: `<@${kullanıcıId}>`,
                                     inline: true,
                                 },
                                 {
-                                    name: emoji.kbdUser + " Eklenen Üye",
+                                    name: "<:uye:1573466419541180436>" + " Eklenen Üye",
                                     value: `<@${uyeId}>`,
                                     inline: true,
                                 },
                                 {
-                                    name: emoji.kbdNews + " Kanal",
+                                    name: "📰" + " Kanal",
                                     value: `<#${interaction.channel.id}>`,
                                     inline: true,
                                 }
@@ -819,8 +817,8 @@ client.on("interactionCreate", async (interaction) => {
                 } catch (error) {
                     console.error("Üye eklenirken hata:", error);
                     await interaction.editReply({
-                        content: emoji.carpi + " | Üye eklenirken bir hata oluştu. Lütfen tekrar deneyin.",
-                    });
+                        content: "<:carpi:1573710006044590201>" + " | Üye eklenirken bir hata oluştu. Lütfen tekrar deneyin.",
+                    }).catch(() => {});
                 }
             }
             return;
@@ -828,7 +826,7 @@ client.on("interactionCreate", async (interaction) => {
 
         // Remove member modal
         if (interaction.isModalSubmit() && interaction.customId === "destek_uye_cikar_modal") {
-            await interaction.deferReply({ ephemeral: true });
+            await interaction.deferReply({ ephemeral: true }).catch(() => {});
             const uyeId = interaction.fields.getTextInputValue("uye_id");
             const kullanıcıId = Object.keys(db.all())
                 .find(
@@ -848,9 +846,9 @@ client.on("interactionCreate", async (interaction) => {
                 try {
                     const uye = await interaction.guild.members.fetch(uyeId).catch(() => null);
                     if (!uye) {
-                        return interaction.editReply({
-                            content: emoji.carpi + " | Geçersiz kullanıcı ID'si veya kullanıcı sunucuda bulunamadı.",
-                        });
+                        return await interaction.editReply({
+                            content: "<:carpi:1573710006044590201>" + " | Geçersiz kullanıcı ID'si veya kullanıcı sunucuda bulunamadı.",
+                        }).catch(() => {});
                     }
 
                     await interaction.channel.permissionOverwrites.delete(uyeId);
@@ -862,31 +860,31 @@ client.on("interactionCreate", async (interaction) => {
                     }
 
                     await interaction.editReply({
-                        content: `${emoji.tik} | ${uye} kullanıcısı başarıyla kanaldan çıkarıldı!`,
-                    });
+                        content: `<a:onay_2:1572348789304332470> | ${uye} kullanıcısı başarıyla kanaldan çıkarıldı!`,
+                    }).catch(() => {});
 
                     if (logKanal) {
                         const logEmbed = new EmbedBuilder()
-                            .setTitle(emoji.carpi + " | Destek Kanalından Üye Çıkarıldı")
+                            .setTitle("<:carpi:1573710006044590201>" + " | Destek Kanalından Üye Çıkarıldı")
                             .setDescription(`Destek kanalından bir üye çıkarıldı.`)
                             .addFields(
                                 {
-                                    name: emoji.kbdUser + " Yetkili",
+                                    name: "<:uye:1573466419541180436>" + " Yetkili",
                                     value: `${interaction.user.tag} (${interaction.user.id})`,
                                     inline: true,
                                 },
                                 {
-                                    name: emoji.kbdUser + " Kullanıcı",
+                                    name: "<:uye:1573466419541180436>" + " Kullanıcı",
                                     value: `<@${kullanıcıId}>`,
                                     inline: true,
                                 },
                                 {
-                                    name: emoji.kbdUser + " Çıkarılan Üye",
+                                    name: "<:uye:1573466419541180436>" + " Çıkarılan Üye",
                                     value: `<@${uyeId}>`,
                                     inline: true,
                                 },
                                 {
-                                    name: emoji.kbdNews + " Kanal",
+                                    name: "📰" + " Kanal",
                                     value: `<#${interaction.channel.id}>`,
                                     inline: true,
                                 }
@@ -902,8 +900,8 @@ client.on("interactionCreate", async (interaction) => {
                 } catch (error) {
                     console.error("Üye çıkarılırken hata:", error);
                     await interaction.editReply({
-                        content: emoji.carpi + " | Üye çıkarılırken bir hata oluştu. Lütfen tekrar deneyin.",
-                    });
+                        content: "<:carpi:1573710006044590201>" + " | Üye çıkarılırken bir hata oluştu. Lütfen tekrar deneyin.",
+                    }).catch(() => {});
                 }
             }
             return;
@@ -912,12 +910,12 @@ client.on("interactionCreate", async (interaction) => {
         console.error("Destek sistemi işlenirken hata:", error);
         if (!interaction.replied && !interaction.deferred) {
             await interaction.reply({
-                content: emoji.carpi + " | İşlem sırasında bir hata oluştu. Lütfen tekrar deneyin.",
+                content: "<:carpi:1573710006044590201>" + " | İşlem sırasında bir hata oluştu. Lütfen tekrar deneyin.",
                 ephemeral: true,
             }).catch(console.error);
         } else if (interaction.deferred) {
             await interaction.editReply({
-                content: emoji.carpi + " | İşlem sırasında bir hata oluştu. Lütfen tekrar deneyin.",
+                content: "<:carpi:1573710006044590201>" + " | İşlem sırasında bir hata oluştu. Lütfen tekrar deneyin.",
             }).catch(console.error);
         }
     }

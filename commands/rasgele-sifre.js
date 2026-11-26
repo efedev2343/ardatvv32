@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Client, EmbedBuilder } = require("discord.js");
 
 module.exports = {
@@ -29,10 +28,10 @@ module.exports = {
    
     const sifreEmbed = new EmbedBuilder()
       .setColor("Random")
-      .setTitle(emoji.kbdKilit + " Rastgele Şifre Oluşturuldu!")
+      .setTitle("<:kilit:1573706901051539476>" + " Rastgele Şifre Oluşturuldu!")
       .setDescription(`İşte oluşturduğunuz rastgele şifre: **${sifre}**`)
       .setFooter({ text: "Bu şifreyi güvende tutun!" });
 
-    interaction.reply({ embeds: [sifreEmbed], ephemeral: true });
+    await interaction.reply({ embeds: [sifreEmbed], ephemeral: true }).catch(() => {});
   },
 };

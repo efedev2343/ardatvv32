@@ -6,7 +6,6 @@ const {
   ComponentType
 } = require("discord.js");
 const config = require("../config.json");
-const emoji = require("../emoji.js");
 
 module.exports = {
   name: "banlist",
@@ -16,7 +15,7 @@ module.exports = {
 
   run: async (client, interaction) => {
     try {
-      await interaction.deferReply(); 
+      await interaction.deferReply().catch(() => {}); 
 
       const bannedUsers = await interaction.guild.bans.fetch();
 
@@ -25,23 +24,23 @@ module.exports = {
           embeds: [
             new EmbedBuilder()
               .setColor("Red")
-              .setTitle(emoji.kbdKilit + " Ban Listesi")
+              .setTitle("<:kilit:1573706901051539476>" + " Ban Listesi")
               .setDescription("Sunucuda banlanan kullanıcı yok.")
           ]
-        });
+        }).catch(() => {});
       }
 
       let page = 0;
       const pageSize = 10;
       const content = bannedUsers.map(
-        ban => `${emoji.kbdCalisma} **${ban.user.username}** • \`${ban.user.id}\``
+        ban => `<:dev:1572351739561119744> **${ban.user.username}** • \`${ban.user.id}\``
       );
       const totalPages = Math.ceil(content.length / pageSize);
 
       const generateEmbed = () => {
         return new EmbedBuilder()
           .setColor("#e74c3c")
-          .setTitle(`${emoji.carpi} ${config["bot-adi"] || "Bot"} - Ban Listesi`)
+          .setTitle(`<:carpi:1573710006044590201> ${config["bot-adi"] || "Bot"} - Ban Listesi`)
           .setDescription(content.slice(page * pageSize, (page + 1) * pageSize).join("\n"))
           .setFooter({
             text: `Sayfa ${page + 1} / ${totalPages}`,
@@ -54,17 +53,17 @@ module.exports = {
         return new ActionRowBuilder().addComponents(
           new ButtonBuilder()
             .setCustomId("back")
-            .setLabel(emoji.kbdDiscordLink + " Geri")
+            .setLabel("<:link:1573709734693961859>" + " Geri")
             .setStyle(ButtonStyle.Secondary)
             .setDisabled(page === 0),
           new ButtonBuilder()
             .setCustomId("next")
-            .setLabel("İleri " + emoji.kbdDiscordLink)
+            .setLabel("İleri " + "<:link:1573709734693961859>")
             .setStyle(ButtonStyle.Secondary)
             .setDisabled(page >= totalPages - 1),
           new ButtonBuilder()
             .setCustomId("close")
-            .setLabel(emoji.carpi + " Kapat")
+            .setLabel("<:carpi:1573710006044590201>" + " Kapat")
             .setStyle(ButtonStyle.Danger)
         );
       };
@@ -93,7 +92,7 @@ module.exports = {
         await i.update({
           embeds: [generateEmbed()],
           components: [getButtons()]
-        });
+        }).catch(() => {});
       });
 
       collector.on("end", async () => {
@@ -122,7 +121,7 @@ module.exports = {
           embeds: [
             new EmbedBuilder()
               .setColor("Red")
-              .setTitle(emoji.kbdWarn + " Hata Oluştu")
+              .setTitle("⚠️" + " Hata Oluştu")
               .setDescription("Ban listesi alınırken bir hata oluştu.")
           ],
           ephemeral: true

@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { AttachmentBuilder } = require('discord.js');
 const { createCanvas } = require('canvas');
 const weather = require('weather-js');
@@ -85,10 +84,10 @@ const cityData = {
 
 // Hava durumu ikonları
 const weatherIcons = {
-  'Sunny': emoji.kbdNews, 'Clear': emoji.kbdNews, 'Mostly Sunny': emoji.kbdNews,
-  'Partly Sunny': emoji.kbdNews, 'Mostly Cloudy': emoji.kbdNews, 'Cloudy': emoji.kbdNews,
-  'Rain': emoji.kbdNews, 'Rain Showers': emoji.kbdNews, 'Light Rain': emoji.kbdNews,
-  'Thunderstorm': emoji.kbdNews, 'Snow': emoji.kbdNews, 'Fog': emoji.kbdNews
+  'Sunny': "📰", 'Clear': "📰", 'Mostly Sunny': "📰",
+  'Partly Sunny': "📰", 'Mostly Cloudy': "📰", 'Cloudy': "📰",
+  'Rain': "📰", 'Rain Showers': "📰", 'Light Rain': "📰",
+  'Thunderstorm': "📰", 'Snow': "📰", 'Fog': "📰"
 };
 
 function normalizeCityName(city) {
@@ -118,7 +117,7 @@ module.exports = {
         Object.entries(cityData)
           .slice(0, 25)
           .map(([key, data]) => ({ name: data.name, value: key }))
-      );
+      ).catch(() => {});
       return;
     }
 
@@ -131,7 +130,7 @@ module.exports = {
       .slice(0, 25)
       .map(([key, data]) => ({ name: data.name, value: key }));
 
-    await interaction.respond(filtered);
+    await interaction.respond(filtered).catch(() => {});
   },
 
   run: async (client, interaction) => {
@@ -143,10 +142,10 @@ module.exports = {
     );
 
     if (!cityEntry) {
-      return interaction.reply({ 
+      return await interaction.reply({ 
         content: 'Geçersiz şehir adı! Lütfen Türkiye\'deki bir şehir adı girin.', 
         ephemeral: true 
-      });
+      }).catch(() => {});
     }
 
     const [cityKey, cityInfo] = cityEntry;
@@ -155,10 +154,10 @@ module.exports = {
       weather.find({search: `${cityInfo.name}, Turkey`, degreeType: 'C'}, async (err, result) => {
         if (err || !result || result.length === 0) {
           console.error('Hava durumu hatası:', err);
-          return interaction.reply({
+          return await interaction.reply({
             content: `"${cityInfo.name}" şehrinin hava durumu alınamadı. Daha sonra tekrar deneyin.`,
             ephemeral: true
-          });
+          }).catch(() => {});
         }
 
         const weatherData = result[0];
@@ -181,7 +180,7 @@ module.exports = {
         ctx.font = '24px Arial';
         ctx.fillText(`Plaka: ${cityInfo.plaka}`, 50, 85);
 
-        const weatherIcon = weatherIcons[current.skytext] || emoji.kbdNews;
+        const weatherIcon = weatherIcons[current.skytext] || "📰";
         ctx.font = 'bold 48px Arial';
         ctx.fillText(`${weatherIcon} ${current.temperature}°C`, 550, 70);
         ctx.font = '20px Arial';
@@ -218,14 +217,14 @@ module.exports = {
         ctx.fillText(`Son güncelleme: ${now.toLocaleString('tr-TR')}`, 50, 380);
 
         const attachment = new AttachmentBuilder(canvas.toBuffer(), { name: 'hava-durumu.png' });
-        await interaction.reply({ files: [attachment] });
+        await interaction.reply({ files: [attachment] }).catch(() => {});
       });
     } catch (error) {
       console.error('Hava durumu hatası:', error);
       await interaction.reply({
         content: `"${cityInfo.name}" şehrinin hava durumu alınamadı. Daha sonra tekrar deneyin.`,
         ephemeral: true
-      });
+      }).catch(() => {});
     }
   }
 };

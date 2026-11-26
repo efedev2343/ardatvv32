@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Client, EmbedBuilder } = require("discord.js");
 const db = require("croxydb");
 
@@ -131,16 +130,16 @@ module.exports = {
       const guess = msg.content.toLowerCase();
 
       if (guessedLetters.includes(guess)) {
-        msg.reply(emoji.carpi + " Bu harfi zaten tahmin ettiniz!");
+        msg.reply("<:carpi:1573710006044590201>" + " Bu harfi zaten tahmin ettiniz!").catch(() => {});
         return;
       }
 
     
       if (guess === chosenWord) {
         embed.setDescription(
-          `${emoji.kbdOyun} Tebrikler, kelimeyi doğru tahmin ettiniz!\nKelime: \`${chosenWord}\``
+          `<:oyun:1573710158490767503> Tebrikler, kelimeyi doğru tahmin ettiniz!\nKelime: \`${chosenWord}\``
         );
-        interaction.editReply({ embeds: [embed] });
+        interaction.editReply({ embeds: [embed] }).catch(() => {});
         collector.stop();
         return;
       }
@@ -160,9 +159,9 @@ module.exports = {
 
         if (!displayWord.includes("_")) {
           embed.setDescription(
-            `${emoji.kbdOyun} Tebrikler, kelimeyi doğru tahmin ettiniz!\nKelime: \`${displayWord}\``
+            `<:oyun:1573710158490767503> Tebrikler, kelimeyi doğru tahmin ettiniz!\nKelime: \`${displayWord}\``
           );
-          interaction.editReply({ embeds: [embed] });
+          interaction.editReply({ embeds: [embed] }).catch(() => {});
           collector.stop();
           return;
         }
@@ -171,9 +170,9 @@ module.exports = {
 
         if (remainingAttempts === 0) {
           embed.setDescription(
-            `${hangmanStages[6]}\n${emoji.carpi} Maalesef, tüm haklarınızı kaybettiniz!\nKelime: \`${chosenWord}\``
+            `${hangmanStages[6]}\n<:carpi:1573710006044590201> Maalesef, tüm haklarınızı kaybettiniz!\nKelime: \`${chosenWord}\``
           );
-          interaction.editReply({ embeds: [embed] });
+          interaction.editReply({ embeds: [embed] }).catch(() => {});
           collector.stop();
           return;
         }
@@ -182,15 +181,15 @@ module.exports = {
       embed.setDescription(
         `İpucu: **${hint}**\n${hangmanStages[6 - remainingAttempts]}\nKelime: \`${displayWord}\`\nKalan Hakkınız: ${remainingAttempts}`
       );
-      interaction.editReply({ embeds: [embed] });
+      interaction.editReply({ embeds: [embed] }).catch(() => {});
     });
 
     collector.on("end", (collected, reason) => {
       if (reason === "time") {
         embed.setDescription(
-          `${hangmanStages[6]}\n${emoji.kbdSaat} Süre doldu! Kelime: \`${chosenWord}\``
+          `${hangmanStages[6]}\n⏰ Süre doldu! Kelime: \`${chosenWord}\``
         );
-        interaction.editReply({ embeds: [embed] });
+        interaction.editReply({ embeds: [embed] }).catch(() => {});
       }
     });
   },

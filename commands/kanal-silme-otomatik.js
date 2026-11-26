@@ -19,10 +19,10 @@ module.exports = {
 
     // Kullanıcının yetkilerini kontrol et
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageChannels)) {
-      return interaction.reply({
+      return await interaction.reply({
         content: "Bu komutu kullanmak için kanalları yönetme yetkisine sahip olmalısınız.",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
     // Tüm kanalları al
@@ -49,6 +49,6 @@ module.exports = {
       .setFooter({ text: `Komutu kullanan: ${interaction.user.tag}` });
 
     // Embed yanıtı
-    interaction.reply({ embeds: [embed] });
+    await interaction.reply({ embeds: [embed] }).catch(() => {});
   },
 };

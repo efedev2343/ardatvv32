@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { PermissionsBitField } = require("discord.js");
 const db = require("croxydb")
 const { EmbedBuilder } = require("discord.js");
@@ -10,13 +9,13 @@ module.exports = {
     options: [],
   run: async(client, interaction) => {
 
-    if(!interaction.member.permissions.has(PermissionsBitField.Flags.ManageChannels)) return interaction.reply({content: emoji.carpi + "  | Kanalları Yönet Yetkin Yok!", ephemeral: true})
+    if(!interaction.member.permissions.has(PermissionsBitField.Flags.ManageChannels)) return await interaction.reply({content: "<:carpi:1573710006044590201>" + "  | Kanalları Yönet Yetkin Yok!", ephemeral: true}).catch(() => {})
    db.delete(`görselengel.${interaction.guild.id}`);
 
 const embed = new EmbedBuilder()
   .setColor("Random")
-  .setDescription(`${emoji.tik}  | Görsel Engel başarıyla kapatıldı!`);
+  .setDescription(`<a:onay_2:1572348789304332470>  | Görsel Engel başarıyla kapatıldı!`);
 
-interaction.reply({ embeds: [embed] });
+await interaction.reply({ embeds: [embed] }).catch(() => {});
 },
 };

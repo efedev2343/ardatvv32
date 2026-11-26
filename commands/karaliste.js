@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder } = require("discord.js");
 const fs = require("fs").promises;
 const path = require("path");
@@ -46,13 +45,13 @@ module.exports = {
 
   run: async (client, interaction) => {
     // Acknowledge the interaction immediately
-    await interaction.deferReply({ ephemeral: true });
+    await interaction.deferReply({ ephemeral: true }).catch(() => {});
 
     // Check if the user is authorized
     if (!YETKILI_IDLER.includes(interaction.user.id)) {
-      return interaction.editReply({
-        content: emoji.carpi + " Bu komut sadece bot sahiplerine özeldir!",
-      });
+      return await interaction.editReply({
+        content: "<:carpi:1573710006044590201>" + " Bu komut sadece bot sahiplerine özeldir!",
+      }).catch(() => {});
     }
 
     const islem = interaction.options.getString("islem");
@@ -75,9 +74,9 @@ module.exports = {
     // List blacklist
     if (islem === "liste") {
       if (karaliste.length === 0) {
-        return interaction.editReply({
-          content: emoji.kbdNews + " Kara liste şu anda boş!",
-        });
+        return await interaction.editReply({
+          content: "📰" + " Kara liste şu anda boş!",
+        }).catch(() => {});
       }
 
       const embed = new EmbedBuilder()
@@ -109,33 +108,33 @@ module.exports = {
         }
       }
 
-      return interaction.editReply({ embeds: [embed], ephemeral: false });
+      return await interaction.editReply({ embeds: [embed], ephemeral: false }).catch(() => {});
     }
 
     // Validate user ID for add/remove operations
     let user;
     if (islem === "ekle" || islem === "cikar") {
       if (!kullaniciID) {
-        return interaction.editReply({
-          content: emoji.carpi + " Ekleme veya çıkarma işlemi için kullanıcı ID'si gerekli!",
-        });
+        return await interaction.editReply({
+          content: "<:carpi:1573710006044590201>" + " Ekleme veya çıkarma işlemi için kullanıcı ID'si gerekli!",
+        }).catch(() => {});
       }
       try {
         user = await client.users.fetch(kullaniciID);
       } catch (err) {
         console.error("Kullanıcı alınamadı:", err);
-        return interaction.editReply({
-          content: emoji.carpi + " Geçersiz kullanıcı ID'si veya kullanıcı bulunamadı!",
-        });
+        return await interaction.editReply({
+          content: "<:carpi:1573710006044590201>" + " Geçersiz kullanıcı ID'si veya kullanıcı bulunamadı!",
+        }).catch(() => {});
       }
     }
 
     // Add to blacklist
     if (islem === "ekle") {
       if (karaliste.find(u => u.id === kullaniciID)) {
-        return interaction.editReply({
-          content: emoji.carpi + " Bu kullanıcı zaten kara listede!",
-        });
+        return await interaction.editReply({
+          content: "<:carpi:1573710006044590201>" + " Bu kullanıcı zaten kara listede!",
+        }).catch(() => {});
       }
 
       // Add user to blacklist
@@ -149,9 +148,9 @@ module.exports = {
         await fs.writeFile(KARALISTE_JSON_PATH, JSON.stringify(karaliste, null, 2));
       } catch (err) {
         console.error("karaliste.json yazılamadı:", err);
-        return interaction.editReply({
-          content: emoji.carpi + " Kara listeye eklenirken bir hata oluştu!",
-        });
+        return await interaction.editReply({
+          content: "<:carpi:1573710006044590201>" + " Kara listeye eklenirken bir hata oluştu!",
+        }).catch(() => {});
       }
 
       // Embed for confirmation
@@ -184,7 +183,6 @@ module.exports = {
         )
         .setColor("#FF0000")
         .setThumbnail(user.displayAvatarURL({ dynamic: true }))
-        .setImage("https://global.discourse-cdn.com/funcom/original/3X/4/8/48b5f321cbfd2e203a4034f53bb82b436c00983f.gif")
         .setAuthor({ name: "Kara Liste Sistemi", iconURL: client.user.displayAvatarURL() })
         .setFooter({
           text: `Kara Liste ID: ${Date.now().toString(36).toUpperCase()}`,
@@ -204,7 +202,6 @@ module.exports = {
         )
         .setColor("#FF0000")
         .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
-        .setImage("https://global.discourse-cdn.com/funcom/original/3X/4/8/48b5f321cbfd2e203a4034f53bb82b436c00983f.gif")
         .setAuthor({ name: interaction.guild.name, iconURL: interaction.guild.iconURL({ dynamic: true }) })
         .setFooter({
           text: `Kara Liste ID: ${Date.now().toString(36).toUpperCase()}`,
@@ -222,14 +219,14 @@ module.exports = {
       }
 
       // Send confirmation and log embeds
-      await interaction.editReply({ embeds: [addedEmbed], ephemeral: false });
+      await interaction.editReply({ embeds: [addedEmbed], ephemeral: false }).catch(() => {});
 
     } else if (islem === "cikar") {
       const userData = karaliste.find(u => u.id === kullaniciID);
       if (!userData) {
-        return interaction.editReply({
-          content: emoji.carpi + " Bu kullanıcı kara listede değil!",
-        });
+        return await interaction.editReply({
+          content: "<:carpi:1573710006044590201>" + " Bu kullanıcı kara listede değil!",
+        }).catch(() => {});
       }
 
       karaliste = karaliste.filter(u => u.id !== kullaniciID);
@@ -238,9 +235,9 @@ module.exports = {
         await fs.writeFile(KARALISTE_JSON_PATH, JSON.stringify(karaliste, null, 2));
       } catch (err) {
         console.error("karaliste.json yazılamadı:", err);
-        return interaction.editReply({
-          content: emoji.carpi + " Kara listeden çıkarılırken bir hata oluştu!",
-        });
+        return await interaction.editReply({
+          content: "<:carpi:1573710006044590201>" + " Kara listeden çıkarılırken bir hata oluştu!",
+        }).catch(() => {});
       }
 
       const removedEmbed = new EmbedBuilder()
@@ -303,7 +300,7 @@ module.exports = {
         removedEmbed.addFields({ name: "DM Durumu", value: "Kullanıcıya DM gönderilemedi (DM kapalı olabilir)", inline: false });
       }
 
-      await interaction.editReply({ embeds: [removedEmbed], ephemeral: false });
+      await interaction.editReply({ embeds: [removedEmbed], ephemeral: false }).catch(() => {});
     }
   },
 };

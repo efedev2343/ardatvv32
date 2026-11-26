@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const {
   Client,
   EmbedBuilder,
@@ -31,12 +30,12 @@ module.exports = {
       })
       .setThumbnail(guildIcon)
       .setDescription(
-        `> ${emoji.kbdUser} **Toplam Üye Sayısı**: \`${totalMembers}\`\n` +
-        `> ${emoji.kbdUser} **Gerçek Kullanıcılar**: \`${realMembers}\`\n` +
-        `> ${emoji.kbdBot2} **Botlar**: \`${botCount}\`\n` +
-        `> ${emoji.admin}**Yönetici Yetkisi Olanlar**: \`${adminMembers}\`\n\n` +
-        `${emoji.kbdNews} **Sahte Üye Sayısı**: \`${fakeMembers}\`\n` +
-        `${emoji.kbdNews} *Sahte üyeler: Son 15 gün içinde açılmış hesaplar olarak değerlendirilir.*`
+        `> <:uye:1573466419541180436> **Toplam Üye Sayısı**: \`${totalMembers}\`\n` +
+        `> <:uye:1573466419541180436> **Gerçek Kullanıcılar**: \`${realMembers}\`\n` +
+        `> <:bots:1572349347323183254> **Botlar**: \`${botCount}\`\n` +
+        `> <:yetkili:1573489150533836841>**Yönetici Yetkisi Olanlar**: \`${adminMembers}\`\n\n` +
+        `📰 **Sahte Üye Sayısı**: \`${fakeMembers}\`\n` +
+        `📰 *Sahte üyeler: Son 15 gün içinde açılmış hesaplar olarak değerlendirilir.*`
       )
       .setFooter({
         text: `${interaction.user.tag} tarafından istendi • ${config["bot-adi"]}`,
@@ -44,6 +43,6 @@ module.exports = {
       })
       .setTimestamp();
 
-    interaction.reply({ embeds: [embed] });
+    await interaction.reply({ embeds: [embed] }).catch(() => {});
   },
 };

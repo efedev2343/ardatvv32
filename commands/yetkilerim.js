@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder, PermissionsBitField } = require("discord.js");
 
 module.exports = {
@@ -27,7 +26,7 @@ module.exports = {
 
     // Botun yetkilerini kontrol et
     const yetkiListesi = yetkiler
-      .map((yetki) => `${permissions.has(yetki.kontrol) ? emoji.acik + "" : emoji.kapal + ""} | ${yetki.isim}`)
+      .map((yetki) => `${permissions.has(yetki.kontrol) ? "<a:onay_2:1572348789304332470>" + "" : "<:carpi:1573710006044590201>" + ""} | ${yetki.isim}`)
       .join("\n");
 
     // Embed oluştur
@@ -39,6 +38,6 @@ module.exports = {
       .setTimestamp();
 
     // Kullanıcıya yanıt gönder
-    interaction.reply({ embeds: [embed], ephemeral: true });
+    await interaction.reply({ embeds: [embed], ephemeral: true }).catch(() => {});
   },
 };

@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Client, EmbedBuilder } = require("discord.js");
 
 module.exports = {
@@ -53,13 +52,13 @@ module.exports = {
         break;
       case "bolme":
         if (sayi2 === 0) {
-          return interaction.reply({ content: emoji.carpi + "  | Sıfıra bölme hatası!" });
+          return await interaction.reply({ content: "<:carpi:1573710006044590201>" + "  | Sıfıra bölme hatası!" }).catch(() => {});
         }
         sonuc = sayi1 / sayi2;
         break;
       case "modul":
         if (sayi2 === 0) {
-          return interaction.reply({ content: emoji.carpi + "  | Sıfıra modül hatası!" });
+          return await interaction.reply({ content: "<:carpi:1573710006044590201>" + "  | Sıfıra modül hatası!" }).catch(() => {});
         }
         sonuc = sayi1 % sayi2;
         break;
@@ -67,7 +66,7 @@ module.exports = {
         sonuc = Math.pow(sayi1, sayi2);  // Üs alma işlemi
         break;
       default:
-        return interaction.reply({ content: emoji.carpi + "  | Geçersiz işlem!" });
+        return await interaction.reply({ content: "<:carpi:1573710006044590201>" + "  | Geçersiz işlem!" }).catch(() => {});
     }
 
     // Embed oluşturma
@@ -77,6 +76,6 @@ module.exports = {
       .setDescription(`**İşlem:** ${sayi1} ${işlem} ${sayi2}\n**Sonuç:** ${sonuc}`)
       .setFooter({ text: "Hesaplama Botu" });
 
-    interaction.reply({ embeds: [embed] });
+    await interaction.reply({ embeds: [embed] }).catch(() => {});
   }
 };

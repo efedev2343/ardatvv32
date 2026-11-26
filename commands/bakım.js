@@ -1,12 +1,5 @@
-const emoji = require("../emoji.js");
-const { EmbedBuilder } = require("discord.js");
-const fs = require("fs");
-const path = require("path");
-
-const BAKIM_JSON_PATH = path.join(__dirname, "..", "bakim.json");
-
-// Komutu GÖREBİLECEK ve KULLANABİLECEK kullanıcı ID'leri
-const YETKILI_IDLER = [require("../config.json")["sahip"]]; // Sadece config'deki sahip komutu görebilir
+const { EmbedBuilder, ActivityType } = require("discord.js");
+const { bakim } = require("../function/functions");
 
 module.exports = {
   name: "bakım",
@@ -31,68 +24,83 @@ module.exports = {
     },
   ],
 
-  
-  async visible(client, interaction) {
-    return YETKILI_IDLER.includes(interaction.user.id);
-  },
-
   run: async (client, interaction) => {
-    
-    if (!YETKILI_IDLER.includes(interaction.user.id)) {
-      return interaction.reply({
-        content: emoji.carpi + " Bu komut sadece bot sahiplerine özeldir!",
+    const sahip = bakim.sahipId();
+
+    if (!sahip) {
+      return await interaction.reply({
+        content: "<:carpi:1573710006044590201> | `config.json` içinde `sahip` alanı boş. Bu komutu kullanmak için tek bir sahip ID girin.",
         ephemeral: true,
-      });
+      }).catch(() => {});
+    }
+
+    if (!bakim.yetkiliMi(interaction.user.id)) {
+      return await interaction.reply({
+        content: "<:carpi:1573710006044590201> | Bu komut sadece bot sahibine özeldir!",
+        ephemeral: true,
+      }).catch(() => {});
     }
 
     const durum = interaction.options.getString("durum");
     const sebep = interaction.options.getString("sebep") || "Sebep belirtilmedi";
+    const onceki = bakim.oku();
 
     if (durum === "ac") {
-      const data = {
-        aktif: true,
-        sebep,
-        baslangic: new Date().toISOString(),
-      };
-      fs.writeFileSync(BAKIM_JSON_PATH, JSON.stringify(data, null, 2));
+      const baslangic = new Date().toISOString();
+      bakim.yaz({ aktif: true, acan: interaction.user.id, sebep, baslangic });
 
       const embed = new EmbedBuilder()
         .setColor("#FF0000")
-        .setTitle(emoji.kbdCalisma + " **BAKIM MODU AKTİF**")
+        .setTitle("<:dev:1572351739561119744> **BAKIM MODU AKTİF**")
         .setDescription(
           `**Sebep:** ${sebep}\n\n` +
-          `> ${emoji.kbdWarn} **Bot şu anda bakım modunda!**\n` +
-          `> Sadece yetkili kişiler komutları kullanabilir.\n\n` +
-          `**Başlangıç:** <t:${Math.floor(Date.now()/1000)}:R>`
+          `> ⚠️ **Bot şu anda bakım modunda!**\n` +
+          `> Sadece bot sahibi komutları kullanabilir.\n\n` +
+          `**Başlangıç:** <t:${Math.floor(Date.now() / 1000)}:R>`
         )
         .setTimestamp();
 
-      await interaction.reply({ embeds: [embed] });
+      const dogrulama = bakim.oku();
+      embed.addFields({
+        name: "Kayıt Durumu",
+        value: dogrulama.aktif
+          ? "✅ Bakım aktif — diğer kullanıcılar engellendi"
+          : "❌ Kayıt okunamadı! `function/functions.js` ve `bakim.json` dosyalarını kontrol et.",
+      });
+
+      await interaction.reply({ embeds: [embed] }).catch(() => {});
 
       client.user.setPresence({
         status: "dnd",
-        activities: [{ name: emoji.kbdCalisma + " Bakım Modu Aktif", type: 3 }],
+        activities: [{ name: "Bakım Modu Aktif", type: ActivityType.Playing }],
       });
+      return;
+    }
 
-    } else if (durum === "kapat") {
-      const data = {
-        aktif: false,
-        sebep: "",
-      };
-      fs.writeFileSync(BAKIM_JSON_PATH, JSON.stringify(data, null, 2));
+    if (durum === "kapat") {
+      // Süreyi YAZMADAN ÖNCE al (require cache / undefined sorunu olmasın)
+      const baslangicMs = onceki.baslangic ? new Date(onceki.baslangic).getTime() : NaN;
+      const sureDakika = Number.isFinite(baslangicMs)
+        ? Math.max(0, Math.floor((Date.now() - baslangicMs) / 60000))
+        : null;
+
+      bakim.yaz({ aktif: false, acan: "", sebep: "", baslangic: null });
 
       const embed = new EmbedBuilder()
         .setColor("#00FF00")
-        .setTitle(emoji.tik + " **BAKIM MODU KAPATILDI**")
-        .setDescription("Bot artık normal şekilde çalışıyor.")
-        .setFooter({ text: `Bakım süresi: ${Math.floor((Date.now() - new Date(require(BAKIM_JSON_PATH).baslangic).getTime())/60000)} dakika` })
-        .setTimestamp();
+        .setTitle("<a:onay_2:1572348789304332470> **BAKIM MODU KAPATILDI**")
+        .setDescription("Bot artık normal şekilde çalışıyor.");
 
-      await interaction.reply({ embeds: [embed] });
+      if (sureDakika !== null) {
+        embed.setFooter({ text: `Bakım süresi: ${sureDakika} dakika` });
+      }
+      embed.setTimestamp();
+
+      await interaction.reply({ embeds: [embed] }).catch(() => {});
 
       client.user.setPresence({
         status: "online",
-        activities: [{ name: "/yardım", type: 2 }],
+        activities: [{ name: "/yardım", type: ActivityType.Playing }],
       });
     }
   },

@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const {
   EmbedBuilder,
   ActionRowBuilder,
@@ -34,10 +33,10 @@ module.exports = {
         PermissionsBitField.Flags.Administrator
       )
     )
-      return interaction.reply({
-        content: `${emoji.carpi} | Bu komutu kullanmak için **Yönetici** yetkisine sahip olmalısınız!`,
+      return await interaction.reply({
+        content: `<:carpi:1573710006044590201> | Bu komutu kullanmak için **Yönetici** yetkisine sahip olmalısınız!`,
         ephemeral: true,
-      });
+      }).catch(() => {});
 
     const embed = new EmbedBuilder()
       .setAuthor({
@@ -45,7 +44,7 @@ module.exports = {
         iconURL: interaction.client.user.displayAvatarURL(),
       })
       .setDescription(
-        `> Aşağıdaki seçim menüsünden özel komutlarınızı yönetebilirsiniz.\n> • **${emoji.tik} Ekle:** Yeni bir özel komut oluşturur.\n> • **${emoji.kbdNews} Sil:** Mevcut bir özel komutu kaldırır.\n> • **${emoji.kbdNews} Listele:** Sunucuda tanımlı tüm özel komutları gösterir.\n\n> ${emoji.kbdNews} **Not:** Özel komutlar şu prefix'lerle çalışır: \`${getPrefixes().join("`, `")}\``
+        `> Aşağıdaki seçim menüsünden özel komutlarınızı yönetebilirsiniz.\n> • **<a:onay_2:1572348789304332470> Ekle:** Yeni bir özel komut oluşturur.\n> • **📰 Sil:** Mevcut bir özel komutu kaldırır.\n> • **📰 Listele:** Sunucuda tanımlı tüm özel komutları gösterir.\n\n> 📰 **Not:** Özel komutlar şu prefix'lerle çalışır: \`${getPrefixes().join("`, `")}\``
       )
       .setColor(config.embedColor || "#5865F2")
       .setThumbnail(interaction.client.user.displayAvatarURL())
@@ -64,24 +63,24 @@ module.exports = {
             label: "Özel Komut Ekle",
             description: "Yeni bir özel komut ekle",
             value: "add_custom_command",
-            emoji: emoji.tik,
+            emoji: "<a:onay_2:1572348789304332470>",
           },
           {
             label: "Özel Komut Sil",
             description: "Mevcut bir özel komutu sil",
             value: "delete_custom_command",
-            emoji: emoji.kbdNews,
+            emoji: "📰",
           },
           {
             label: "Özel Komutları Listele",
             description: "Tüm özel komutları görüntüle",
             value: "list_custom_commands",
-            emoji: "📋",
+            emoji: "<:dosya:1572350004830404619>",
           },
         ])
     );
 
-    await interaction.reply({ embeds: [embed], components: [row] });
+    await interaction.reply({ embeds: [embed], components: [row] }).catch(() => {});
   },
 };
 
@@ -96,17 +95,17 @@ client.on("interactionCreate", async (interaction) => {
         PermissionsBitField.Flags.Administrator
       )
     )
-      return interaction.reply({
-        content: `${emoji.carpi} | Bu işlem için **Yönetici** yetkisine sahip olmalısınız!`,
+      return await interaction.reply({
+        content: `<:carpi:1573710006044590201> | Bu işlem için **Yönetici** yetkisine sahip olmalısınız!`,
         ephemeral: true,
-      });
+      }).catch(() => {});
 
     const selectedValue = interaction.values[0];
 
     if (selectedValue === "add_custom_command") {
       const modal = new ModalBuilder()
         .setCustomId("addCustomCommandModal")
-        .setTitle(emoji.tik + " Özel Komut Ekle")
+        .setTitle("<a:onay_2:1572348789304332470>" + " Özel Komut Ekle")
         .addComponents(
           new ActionRowBuilder().addComponents(
             new TextInputBuilder()
@@ -125,11 +124,11 @@ client.on("interactionCreate", async (interaction) => {
               .setRequired(true)
           )
         );
-      await interaction.showModal(modal);
+      await interaction.showModal(modal).catch(() => {});
     } else if (selectedValue === "delete_custom_command") {
       const modal = new ModalBuilder()
         .setCustomId("deleteCustomCommandModal")
-        .setTitle(emoji.kbdNews + " Özel Komut Sil")
+        .setTitle("📰" + " Özel Komut Sil")
         .addComponents(
           new ActionRowBuilder().addComponents(
             new TextInputBuilder()
@@ -140,7 +139,7 @@ client.on("interactionCreate", async (interaction) => {
               .setRequired(true)
           )
         );
-      await interaction.showModal(modal);
+      await interaction.showModal(modal).catch(() => {});
     } else if (selectedValue === "list_custom_commands") {
       const commands = Object.entries(db.all()).filter(([key]) =>
         key.startsWith(`custom_command_${interaction.guild.id}_`)
@@ -156,7 +155,7 @@ client.on("interactionCreate", async (interaction) => {
           .setColor(config.errorColor || "#ED4245")
           .setFooter({ text: config.footer || "Özel Komut Sistemi" })
           .setTimestamp();
-        return interaction.reply({ embeds: [emptyEmbed], ephemeral: true });
+        return await interaction.reply({ embeds: [emptyEmbed], ephemeral: true }).catch(() => {});
       }
 
       const commandList = commands
@@ -185,7 +184,7 @@ client.on("interactionCreate", async (interaction) => {
         })
         .setTimestamp();
 
-      await interaction.reply({ embeds: [listEmbed], ephemeral: true });
+      await interaction.reply({ embeds: [listEmbed], ephemeral: true }).catch(() => {});
     }
   } else if (interaction.type === InteractionType.ModalSubmit) {
     if (interaction.customId === "addCustomCommandModal") {
@@ -194,10 +193,10 @@ client.on("interactionCreate", async (interaction) => {
 
       const cleanName = commandName.trim().toLowerCase();
       if (!cleanName) {
-        return interaction.reply({
-          content: `${emoji.carpi} | Geçersiz komut adı girdiniz.`,
+        return await interaction.reply({
+          content: `<:carpi:1573710006044590201> | Geçersiz komut adı girdiniz.`,
           ephemeral: true,
-        });
+        }).catch(() => {});
       }
 
       db.set(
@@ -211,13 +210,13 @@ client.on("interactionCreate", async (interaction) => {
           iconURL: interaction.client.user.displayAvatarURL(),
         })
         .setDescription(
-          `> ${emoji.tik} **${cleanName}** adlı özel komut başarıyla eklendi.\n> ${emoji.kbdNews} Kullanım: \`${getPrefixes()[0]}${cleanName}\` (ve diğer tanımlı prefix'lerle)`
+          `> <a:onay_2:1572348789304332470> **${cleanName}** adlı özel komut başarıyla eklendi.\n> 📰 Kullanım: \`${getPrefixes()[0]}${cleanName}\` (ve diğer tanımlı prefix'lerle)`
         )
         .setColor(config.successColor || "#57F287")
         .setFooter({ text: config.footer || "Özel Komut Sistemi" })
         .setTimestamp();
 
-      await interaction.reply({ embeds: [successEmbed], ephemeral: true });
+      await interaction.reply({ embeds: [successEmbed], ephemeral: true }).catch(() => {});
     } else if (interaction.customId === "deleteCustomCommandModal") {
       const commandName = interaction.fields.getTextInputValue("commandName");
       const cleanName = commandName.trim().toLowerCase();
@@ -234,14 +233,14 @@ client.on("interactionCreate", async (interaction) => {
         })
         .setDescription(
           existed
-            ? `> ${emoji.tik} **${cleanName}** adlı özel komut başarıyla silindi.`
-            : `> ${emoji.kbdWarn} **${cleanName}** adlı bir özel komut bulunamadı.`
+            ? `> <a:onay_2:1572348789304332470> **${cleanName}** adlı özel komut başarıyla silindi.`
+            : `> ⚠️ **${cleanName}** adlı bir özel komut bulunamadı.`
         )
         .setColor(existed ? config.successColor || "#57F287" : config.errorColor || "#ED4245")
         .setFooter({ text: config.footer || "Özel Komut Sistemi" })
         .setTimestamp();
 
-      await interaction.reply({ embeds: [resultEmbed], ephemeral: true });
+      await interaction.reply({ embeds: [resultEmbed], ephemeral: true }).catch(() => {});
     }
   }
 });

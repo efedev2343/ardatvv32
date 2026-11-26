@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { PermissionsBitField, ChannelType, ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, StringSelectMenuBuilder,UserSelectMenuBuilder, ModalBuilder, TextInputBuilder, TextInputStyle } = require("discord.js");
 const db = require("croxydb");
 const config = require('../config.json');
@@ -22,19 +21,19 @@ module.exports = {
   ],
   run: async (client, interaction) => {
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
-      return interaction.reply({ content: "Bu komutu kullanmak için yönetici yetkisine sahip olmalısınız!", ephemeral: true });
+      return await interaction.reply({ content: "Bu komutu kullanmak için yönetici yetkisine sahip olmalısınız!", ephemeral: true }).catch(() => {});
     }
     const category = interaction.options.getChannel("kategori");
     
     if (category.type !== ChannelType.GuildCategory) {
-      return interaction.reply({ content: "Lütfen geçerli bir kategori seçin!", ephemeral: true });
+      return await interaction.reply({ content: "Lütfen geçerli bir kategori seçin!", ephemeral: true }).catch(() => {});
     }
 
     db.set(`privateRoomCategory_${interaction.guildId}`, category.id);
 
     const embed = new EmbedBuilder()
       .setColor("#0099ff")
-      .setTitle(emoji.kbdOyun + " Özel Oda Sistemi")
+      .setTitle("<:oyun:1573710158490767503>" + " Özel Oda Sistemi")
       .setDescription(`Özel odanızı oluşturmak için aşağıdaki butona tıklayın.\nOdalar "${category.name}" kategorisi altında oluşturulacak.`)
       .setFooter({ text: "Özel odanızı oluşturun ve yönetin!" });
 
@@ -42,13 +41,13 @@ module.exports = {
       .setCustomId("private_room_create")
       .setLabel("Özel Oda Aç")
       .setStyle(ButtonStyle.Primary)
-      .setEmoji(emoji.kbdKilit);
+      .setEmoji("<:kilit:1573706901051539476>");
 
     const row = new ActionRowBuilder().addComponents(button);
 
     await interaction.channel.send({ embeds: [embed], components: [row] });
 
-    await interaction.reply({ content: "Özel oda sistemi başarıyla ayarlandı!", ephemeral: true });
+    await interaction.reply({ content: "Özel oda sistemi başarıyla ayarlandı!", ephemeral: true }).catch(() => {});
 
   },
 };
@@ -100,7 +99,7 @@ async function createPrivateRoom(interaction) {
       db.delete(`privateRoom_${user.id}`);
       db.delete(`privateRoom_${existingRoomId}`);
     } else {
-      return interaction.reply({ content: "Zaten bir özel odanız var!", ephemeral: true });
+      return await interaction.reply({ content: "Zaten bir özel odanız var!", ephemeral: true }).catch(() => {});
     }
   }
 
@@ -108,7 +107,7 @@ async function createPrivateRoom(interaction) {
   const category = guild.channels.cache.get(categoryId);
 
   if (!category) {
-    return interaction.reply({ content: "Özel oda kategorisi bulunamadı!", ephemeral: true });
+    return await interaction.reply({ content: "Özel oda kategorisi bulunamadı!", ephemeral: true }).catch(() => {});
   }
 
   const permissionOverwrites = category.permissionOverwrites.cache.map(overwrite => ({
@@ -130,7 +129,7 @@ async function createPrivateRoom(interaction) {
   });
 
   const channel = await guild.channels.create({
-    name: `${emoji.kbdKilit} ${user.username}'nin Odası`,
+    name: `<:kilit:1573706901051539476> ${user.username}'nin Odası`,
     type: ChannelType.GuildVoice,
     parent: category,
     permissionOverwrites: permissionOverwrites,
@@ -150,10 +149,9 @@ async function createPrivateRoom(interaction) {
     }
   }, 10000); 
 
-  await interaction.reply({ content: `Özel odanız oluşturuldu! <#${channel.id}>`, ephemeral: true });
+  await interaction.reply({ content: `Özel odanız oluşturuldu! <#${channel.id}>`, ephemeral: true }).catch(() => {});
   await sendControlPanel(channel, user);
 }
-
 
 
 async function sendControlPanel(channel, user) {
@@ -164,25 +162,25 @@ async function sendControlPanel(channel, user) {
 
   const controlPanel = new EmbedBuilder()
     .setColor("#0099ff")
-    .setTitle(emoji.kbdOyun + " Kontrol Paneli")
+    .setTitle("<:oyun:1573710158490767503>" + " Kontrol Paneli")
     .setDescription("Odanızı yönetmek için aşağıdaki butonları kullanın.")
     .setFooter({ text: "Özel odanızı dilediğiniz gibi özelleştirin!" });
 
   const buttons1 = new ActionRowBuilder()
     .addComponents(
-      new ButtonBuilder().setCustomId("room_lock").setStyle(ButtonStyle.Success).setEmoji(emoji.kbdKilit),
-      new ButtonBuilder().setCustomId("room_eyes").setStyle(ButtonStyle.Success).setEmoji(emoji.kbdUser),
-      new ButtonBuilder().setCustomId("room_mute").setStyle(ButtonStyle.Success).setEmoji(emoji.kbdZil),
-      new ButtonBuilder().setCustomId("room_video").setStyle(ButtonStyle.Success).setEmoji(emoji.kbdNews),
-      new ButtonBuilder().setCustomId("room_events").setStyle(ButtonStyle.Success).setEmoji(emoji.kbdOyun)
+      new ButtonBuilder().setCustomId("room_lock").setStyle(ButtonStyle.Success).setEmoji("<:kilit:1573706901051539476>"),
+      new ButtonBuilder().setCustomId("room_eyes").setStyle(ButtonStyle.Success).setEmoji("<:uye:1573466419541180436>"),
+      new ButtonBuilder().setCustomId("room_mute").setStyle(ButtonStyle.Success).setEmoji("<a:bildirim:1573708365920469072>"),
+      new ButtonBuilder().setCustomId("room_video").setStyle(ButtonStyle.Success).setEmoji("📰"),
+      new ButtonBuilder().setCustomId("room_events").setStyle(ButtonStyle.Success).setEmoji("<:oyun:1573710158490767503>")
         );
 
   const buttons2 = new ActionRowBuilder()
     .addComponents(
-      new ButtonBuilder().setCustomId("room_name").setStyle(ButtonStyle.Secondary).setEmoji(emoji.kbdNews),
-      new ButtonBuilder().setCustomId("room_limit").setStyle(ButtonStyle.Secondary).setEmoji(emoji.kbdApi),
-      new ButtonBuilder().setCustomId("room_manage").setStyle(ButtonStyle.Primary).setEmoji(emoji.kbdUser),
-      new ButtonBuilder().setCustomId("room_time").setStyle(ButtonStyle.Secondary).setEmoji(emoji.kbdSaat)
+      new ButtonBuilder().setCustomId("room_name").setStyle(ButtonStyle.Secondary).setEmoji("📰"),
+      new ButtonBuilder().setCustomId("room_limit").setStyle(ButtonStyle.Secondary).setEmoji("🧩"),
+      new ButtonBuilder().setCustomId("room_manage").setStyle(ButtonStyle.Primary).setEmoji("<:uye:1573466419541180436>"),
+      new ButtonBuilder().setCustomId("room_time").setStyle(ButtonStyle.Secondary).setEmoji("⏰")
     );
 
   await channel.send({ 
@@ -197,7 +195,7 @@ async function handleRoomControl(interaction) {
   const isAdmin = db.get(`admin_${interaction.channel.id}_${interaction.user.id}`);
   
   if (interaction.user.id !== roomOwnerId && !isAdmin) {
-    return interaction.reply({ content: "Bu odanın sahibi değilsiniz veya yönetici yetkiniz yok!", ephemeral: true });
+    return await interaction.reply({ content: "Bu odanın sahibi değilsiniz veya yönetici yetkiniz yok!", ephemeral: true }).catch(() => {});
   }
 
   const action = interaction.customId.split("_")[1];
@@ -239,7 +237,7 @@ async function toggleButton(interaction, customId, enabledState) {
   if (button) {
     button.data.style = enabledState ? ButtonStyle.Success : ButtonStyle.Danger;
   }
-  await interaction.update({ components: interaction.message.components });
+  await interaction.update({ components: interaction.message.components }).catch(() => {});
 }
 
 async function toggleRoomLock(interaction) {
@@ -251,7 +249,7 @@ async function toggleRoomLock(interaction) {
   });
 
   await toggleButton(interaction, "room_lock", !isLocked);
-  await interaction.followUp({ content: `Oda ${isLocked ? 'kilitlendi' : 'kilidi açıldı'}.`, ephemeral: true });
+  await interaction.followUp({ content: `Oda ${isLocked ? 'kilitlendi' : 'kilidi açıldı'}.`, ephemeral: true }).catch(() => {});
 }
 
 async function toggleMuteForAll(interaction) {
@@ -263,7 +261,7 @@ async function toggleMuteForAll(interaction) {
   });
 
   await toggleButton(interaction, "room_mute", !currentState);
-  await interaction.followUp({ content: `Kanal ${currentState ? 'susturuldu' : 'susturma kaldırıldı'}.`, ephemeral: true });
+  await interaction.followUp({ content: `Kanal ${currentState ? 'susturuldu' : 'susturma kaldırıldı'}.`, ephemeral: true }).catch(() => {});
 }
 
 async function toggleVideoForAll(interaction) {
@@ -275,7 +273,7 @@ async function toggleVideoForAll(interaction) {
   });
 
   await toggleButton(interaction, "room_video", !currentState);
-  await interaction.followUp({ content: `Video izni ${currentState ? 'kapatıldı' : 'açıldı'}.`, ephemeral: true });
+  await interaction.followUp({ content: `Video izni ${currentState ? 'kapatıldı' : 'açıldı'}.`, ephemeral: true }).catch(() => {});
 }
 async function toggleEventsKey(interaction) {
   const channel = interaction.channel;
@@ -286,7 +284,7 @@ async function toggleEventsKey(interaction) {
   });
 
   await toggleButton(interaction, "room_events", !currentState);
-  await interaction.followUp({ content: `Etkinlik izni ${currentState ? 'kapatıldı' : 'açıldı'}.`, ephemeral: true });
+  await interaction.followUp({ content: `Etkinlik izni ${currentState ? 'kapatıldı' : 'açıldı'}.`, ephemeral: true }).catch(() => {});
 }
 async function toggleEyesKey(interaction) {
   const channel = interaction.channel;
@@ -297,7 +295,7 @@ async function toggleEyesKey(interaction) {
   });
 
   await toggleButton(interaction, "room_eyes", !currentState);
-  await interaction.followUp({ content: `Kanal görünürlüğü ${currentState ? 'kapatıldı' : 'açıldı'}.`, ephemeral: true });
+  await interaction.followUp({ content: `Kanal görünürlüğü ${currentState ? 'kapatıldı' : 'açıldı'}.`, ephemeral: true }).catch(() => {});
 }
 
 
@@ -313,7 +311,7 @@ async function showManageUsersMenu(interaction) {
     .setCustomId('private_room_user_search')
     .setLabel('Kullanıcı ID ile Ara')
     .setStyle(ButtonStyle.Primary)
-    .setEmoji(emoji.kbdCalisma);
+    .setEmoji("<:dev:1572351739561119744>");
 
   const buttonRow = new ActionRowBuilder().addComponents(searchButton);
 
@@ -321,7 +319,7 @@ async function showManageUsersMenu(interaction) {
     content: 'Yönetmek istediğiniz kullanıcıyı seçin:', 
     components: [row, buttonRow], 
     ephemeral: true 
-  });
+  }).catch(() => {});
 }
 
 async function handleUserSearchButton(interaction) {
@@ -338,7 +336,7 @@ async function handleUserSearchButton(interaction) {
   const firstActionRow = new ActionRowBuilder().addComponents(userIdInput);
   modal.addComponents(firstActionRow);
 
-  await interaction.showModal(modal);
+  await interaction.showModal(modal).catch(() => {});
 }
 
 async function handleUserSearchModal(interaction) {
@@ -348,13 +346,13 @@ async function handleUserSearchModal(interaction) {
     const member = await interaction.guild.members.fetch(userId);
     
     if (!member) {
-      return await interaction.reply({ content: "Kullanıcı bulunamadı.", ephemeral: true });
+      return await interaction.reply({ content: "Kullanıcı bulunamadı.", ephemeral: true }).catch(() => {});
     }
     
     await showUserManagementMenu(interaction, member);
   } catch (error) {
     console.error('Kullanıcı bulunamadı:', error);
-    await interaction.reply({ content: "Kullanıcı bulunamadı. Lütfen geçerli bir kullanıcı ID'si girin.", ephemeral: true });
+    await interaction.reply({ content: "Kullanıcı bulunamadı. Lütfen geçerli bir kullanıcı ID'si girin.", ephemeral: true }).catch(() => {});
   }
 }
 
@@ -370,19 +368,19 @@ async function showUserManagementMenu(interaction, member) {
       .setCustomId(`user_manage_${member.id}_${isAdmin ? 'removeAdmin' : 'makeAdmin'}`)
       .setLabel(isAdmin ? 'Yetkileri Kaldır' : 'Yönetici Yap')
       .setStyle(isAdmin ? ButtonStyle.Danger : ButtonStyle.Success)
-      .setEmoji(isAdmin ? [emoji.carpi] : emoji.kbdCalisma),
+      .setEmoji(isAdmin ? "<:carpi:1573710006044590201>" : "<:dev:1572351739561119744>"),
 
     new ButtonBuilder()
       .setCustomId(`user_manage_${member.id}_${canView ? 'denyView' : 'allowView'}`)
       .setLabel(canView ? 'Görmeyi Kaldır' : 'Görme İzni Ver')
       .setStyle(canView ? ButtonStyle.Danger : ButtonStyle.Success)
-      .setEmoji(canView ? [emoji.carpi] : emoji.kbdUser),
+      .setEmoji(canView ? "<:carpi:1573710006044590201>" : "<:uye:1573466419541180436>"),
 
     new ButtonBuilder()
       .setCustomId(`user_manage_${member.id}_${canSendMessages ? 'denySendMessages' : 'allowSendMessages'}`)
       .setLabel(canSendMessages ? 'Mesaj Gönderme İzni Kaldır' : 'Mesaj Gönderme İzni Ver')
       .setStyle(canSendMessages ? ButtonStyle.Danger : ButtonStyle.Success)
-      .setEmoji(canSendMessages ? [emoji.carpi] : emoji.kbdNews)
+      .setEmoji(canSendMessages ? "<:carpi:1573710006044590201>" : "📰")
   );
 
   const manageButtons2 = new ActionRowBuilder().addComponents(
@@ -390,19 +388,19 @@ async function showUserManagementMenu(interaction, member) {
       .setCustomId(`user_manage_${member.id}_${canConnect ? 'denyConnect' : 'allowConnect'}`)
       .setLabel(canConnect ? 'Bağlanma İzni Kaldır' : 'Bağlanma İzni Ver')
       .setStyle(canConnect ? ButtonStyle.Danger : ButtonStyle.Success)
-      .setEmoji(canConnect ? [emoji.carpi] : emoji.kbdDiscordLink),
+      .setEmoji(canConnect ? "<:carpi:1573710006044590201>" : "<:link:1573709734693961859>"),
 
     new ButtonBuilder()
       .setCustomId(`user_manage_${member.id}_transfer`)
       .setLabel('Oda Sahipliğini Devret')
       .setStyle(ButtonStyle.Primary)
-      .setEmoji(emoji.kbdTac),
+      .setEmoji("<:tac:1573708100500721726>"),
 
     new ButtonBuilder()
       .setCustomId(`user_manage_${member.id}_kick`)
       .setLabel('Sesten At')
       .setStyle(ButtonStyle.Danger)
-      .setEmoji(emoji.kbdUser)
+      .setEmoji("<:uye:1573466419541180436>")
   );
 
   await interaction.update({ 
@@ -420,12 +418,11 @@ async function handleUserSelect(interaction) {
 
   if (!member) {
     console.log('User not found');
-    return await interaction.reply({ content: "Seçilen kullanıcı bulunamadı.", ephemeral: true });
+    return await interaction.reply({ content: "Seçilen kullanıcı bulunamadı.", ephemeral: true }).catch(() => {});
   }
   
   await showUserManagementMenu(interaction, member);
 }
-
 
 
 async function handleUserManage(interaction) {
@@ -434,7 +431,7 @@ async function handleUserManage(interaction) {
   const member = await channel.guild.members.fetch(userId).catch(() => null);
 
   if (!member) {
-    return interaction.reply({ content: "Seçilen kullanıcı bulunamadı.", ephemeral: true });
+    return await interaction.reply({ content: "Seçilen kullanıcı bulunamadı.", ephemeral: true }).catch(() => {});
   }
 
   const permissionMessages = {
@@ -453,7 +450,7 @@ async function handleUserManage(interaction) {
     const roomOwnerId = db.get(`privateRoom_${channel.id}`);
 
     if (interaction.user.id !== roomOwnerId) {
-      return interaction.reply({ content: "Bu odanın sahibi değilsiniz!", ephemeral: true });
+      return await interaction.reply({ content: "Bu odanın sahibi değilsiniz!", ephemeral: true }).catch(() => {});
     }
 
     await channel.permissionOverwrites.edit(interaction.user, {
@@ -474,13 +471,13 @@ async function handleUserManage(interaction) {
     db.set(`privateRoom_${member.id}`, channel.id);
 
     await channel.send(`<@${member.id}>, bu odanın yeni sahibi oldunuz!`);
-    await interaction.reply({ content: `Oda sahipliği başarıyla ${member.user.tag} kullanıcısına devredildi.`, ephemeral: true });
+    await interaction.reply({ content: `Oda sahipliği başarıyla ${member.user.tag} kullanıcısına devredildi.`, ephemeral: true }).catch(() => {});
   } else if (operation === 'kick') {
     if (member.voice.channel && member.voice.channel.id === channel.id) {
       await member.voice.disconnect();
-      await interaction.reply({ content: permissionMessages[operation], ephemeral: true });
+      await interaction.reply({ content: permissionMessages[operation], ephemeral: true }).catch(() => {});
     } else {
-      await interaction.reply({ content: "Kullanıcı ses kanalında değil.", ephemeral: true });
+      await interaction.reply({ content: "Kullanıcı ses kanalında değil.", ephemeral: true }).catch(() => {});
     }
   } else {
     if (operation === 'makeAdmin') {
@@ -506,14 +503,9 @@ async function handleUserManage(interaction) {
 
       await channel.permissionOverwrites.edit(member, permissionChanges[operation]);
     }
-    await interaction.update({ content: permissionMessages[operation], components: [], ephemeral: true });
+    await interaction.update({ content: permissionMessages[operation], components: [], ephemeral: true }).catch(() => {});
   }
 }
-
-
-
-
-
 
 
 async function showChannelTime(interaction) {
@@ -533,11 +525,11 @@ async function showChannelTime(interaction) {
 
   const timeEmbed = new EmbedBuilder()
     .setColor('#0099ff')
-    .setTitle(emoji.kbdSaat + ' Oda Süresi')
+    .setTitle("⏰" + ' Oda Süresi')
     .setDescription(`Bu oda ${timeString} süredir açık.`)
     .setFooter({ text: 'Özel odanızı keyifle kullanın!' });
 
-  await interaction.reply({ embeds: [timeEmbed], ephemeral: true });
+  await interaction.reply({ embeds: [timeEmbed], ephemeral: true }).catch(() => {});
 }
 
 async function showRoomNameModal(interaction) {
@@ -553,7 +545,7 @@ async function showRoomNameModal(interaction) {
 
   modal.addComponents(new ActionRowBuilder().addComponents(nameInput));
 
-  await interaction.showModal(modal);
+  await interaction.showModal(modal).catch(() => {});
 }
 
 async function showRoomLimitModal(interaction) {
@@ -569,22 +561,22 @@ async function showRoomLimitModal(interaction) {
 
   modal.addComponents(new ActionRowBuilder().addComponents(limitInput));
 
-  await interaction.showModal(modal);
+  await interaction.showModal(modal).catch(() => {});
 }
 
 async function handleRoomNameChange(interaction) {
   const newName = interaction.fields.getTextInputValue('name_input');
   await interaction.channel.setName(newName);
-  await interaction.reply({ content: `Oda ismi "${newName}" olarak değiştirildi.`, ephemeral: true });
+  await interaction.reply({ content: `Oda ismi "${newName}" olarak değiştirildi.`, ephemeral: true }).catch(() => {});
 }
 
 async function handleRoomLimitChange(interaction) {
   const newLimit = parseInt(interaction.fields.getTextInputValue('limit_input'));
   if (isNaN(newLimit) || newLimit < 0 || newLimit > 99) {
-    return interaction.reply({ content: 'Geçersiz limit. 0-99 arası bir sayı girin.', ephemeral: true });
+    return await interaction.reply({ content: 'Geçersiz limit. 0-99 arası bir sayı girin.', ephemeral: true }).catch(() => {});
   }
   await interaction.channel.setUserLimit(newLimit);
-  await interaction.reply({ content: `Oda limiti ${newLimit === 0 ? 'sınırsız' : newLimit} olarak ayarlandı.`, ephemeral: true });
+  await interaction.reply({ content: `Oda limiti ${newLimit === 0 ? 'sınırsız' : newLimit} olarak ayarlandı.`, ephemeral: true }).catch(() => {});
 }
 
 

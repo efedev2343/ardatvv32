@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder, WebhookClient } = require('discord.js');
 
 module.exports = {
@@ -20,27 +19,27 @@ module.exports = {
     const [_, webhookID, webhookToken] = webhookURL.match(/webhooks\/(\d+)\/(.+)/) || [];
 
     if (!webhookID || !webhookToken) {
-      return interaction.reply({ content: emoji.carpi + '  Webhook bilgileri hatalı veya eksik!', ephemeral: true });
+      return await interaction.reply({ content: "<:carpi:1573710006044590201>" + '  Webhook bilgileri hatalı veya eksik!', ephemeral: true }).catch(() => {});
     }
 
     const webhookClient = new WebhookClient({ id: webhookID, token: webhookToken });
 
     const embed = new EmbedBuilder()
-      .setTitle(emoji.kbdNews + ' Yeni Öneri')
-      .setDescription(`${emoji.kbdZil} **Öneri:** ${öneri}`)
+      .setTitle("📰" + ' Yeni Öneri')
+      .setDescription(`<a:bildirim:1573708365920469072> **Öneri:** ${öneri}`)
       .addFields(
-        { name: emoji.kbdUser + ' Öneren Kullanıcı', value: `${interaction.user.username}`, inline: true },
-        { name: emoji.kbdCalisma + ' Öneri Tarihi', value: `<t:${Math.floor(Date.now() / 1000)}:F>`, inline: true }
+        { name: "<:uye:1573466419541180436>" + ' Öneren Kullanıcı', value: `${interaction.user.username}`, inline: true },
+        { name: "<:dev:1572351739561119744>" + ' Öneri Tarihi', value: `<t:${Math.floor(Date.now() / 1000)}:F>`, inline: true }
       )
       .setColor('#3498db')
       .setTimestamp();
 
     try {
       await webhookClient.send({ embeds: [embed] });
-      interaction.reply({ content: emoji.tik + '  Öneriniz başarıyla iletildi!', ephemeral: true });
+      await interaction.reply({ content: "<a:onay_2:1572348789304332470>" + '  Öneriniz başarıyla iletildi!', ephemeral: true }).catch(() => {});
     } catch (error) {
       console.error('Öneri gönderilirken hata oluştu:', error);
-      interaction.reply({ content: emoji.carpi + '  Öneriniz gönderilemedi. Lütfen tekrar deneyin.', ephemeral: true });
+      await interaction.reply({ content: "<:carpi:1573710006044590201>" + '  Öneriniz gönderilemedi. Lütfen tekrar deneyin.', ephemeral: true }).catch(() => {});
     }
   }
 };

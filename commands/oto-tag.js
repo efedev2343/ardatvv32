@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder, PermissionsBitField } = require("discord.js");
 const db = require("croxydb");
 
@@ -17,10 +16,10 @@ module.exports = {
   run: async (client, interaction) => {
     
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageNicknames)) {
-      return interaction.reply({
-        content: emoji.carpi + "  | İsimleri Yönet yetkiniz yok!",
+      return await interaction.reply({
+        content: "<:carpi:1573710006044590201>" + "  | İsimleri Yönet yetkiniz yok!",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
     
@@ -33,11 +32,11 @@ module.exports = {
     const embed = new EmbedBuilder()
       .setColor("Blue")
       .setTitle("Oto-Tag Sistemi Başarıyla Ayarlandı!")
-      .setDescription(`${emoji.tik}  | Sunucuya yeni katılan üyelere başarıyla "${tag}" tag'ı verilecek!`)
+      .setDescription(`<a:onay_2:1572348789304332470>  | Sunucuya yeni katılan üyelere başarıyla "${tag}" tag'ı verilecek!`)
       .setFooter({
         text: "Yeni katılan üyeler, bu tag ile etiketlenecektir.",
       });
 
-    interaction.reply({ embeds: [embed] });
+    await interaction.reply({ embeds: [embed] }).catch(() => {});
   },
 };

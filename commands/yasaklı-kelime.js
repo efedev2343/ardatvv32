@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Client, EmbedBuilder, PermissionsBitField } = require("discord.js");
 const db = require('croxydb');
 
@@ -23,20 +22,20 @@ module.exports = {
 
   run: async (client, interaction) => {
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) 
-      return interaction.reply({ content: emoji.carpi + "  | Mesajları Yönet Yetkin Yok!", ephemeral: true });
+      return await interaction.reply({ content: "<:carpi:1573710006044590201>" + "  | Mesajları Yönet Yetkin Yok!", ephemeral: true }).catch(() => {});
 
     const kelime = interaction.options.getString("kelime");
     const sıfırla = interaction.options.getBoolean("sıfırla");
 
     if (sıfırla) {
       db.delete(`yasaklı_kelime_${interaction.guild.id}`);
-      return interaction.reply({ content: emoji.tik + "  | Başarıyla yasaklı kelime sistemini sıfırladım!" });
+      return await interaction.reply({ content: "<a:onay_2:1572348789304332470>" + "  | Başarıyla yasaklı kelime sistemini sıfırladım!" }).catch(() => {});
     }
     if (kelime) {
       db.push(`yasaklı_kelime_${interaction.guild.id}`, kelime);
-      return interaction.reply({ content: `${emoji.tik}  | Başarıyla yasaklı kelimeyi **${kelime}** olarak ayarladım!` });
+      return await interaction.reply({ content: `<a:onay_2:1572348789304332470>  | Başarıyla yasaklı kelimeyi **${kelime}** olarak ayarladım!` }).catch(() => {});
     }
 
-    return interaction.reply({ content: emoji.carpi + "  | Lütfen bir kelime girin veya yasaklı kelimeyi sıfırlayın!" });
+    return await interaction.reply({ content: "<:carpi:1573710006044590201>" + "  | Lütfen bir kelime girin veya yasaklı kelimeyi sıfırlayın!" }).catch(() => {});
   },
 };

@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const {
     EmbedBuilder,
     ApplicationCommandType,
@@ -17,13 +16,13 @@ const {
       try {
         if (!interaction.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
           return await interaction.reply({
-            content: emoji.carpi + " | Bu komutu kullanmak için `Yönetici` yetkisine sahip olmalısınız!",
+            content: "<:carpi:1573710006044590201>" + " | Bu komutu kullanmak için `Yönetici` yetkisine sahip olmalısınız!",
             ephemeral: true,
-          });
+          }).catch(() => {});
         }
   
         // Önce yanıt verelim ki interaction zaman aşımına uğramasın
-        await interaction.deferReply({ ephemeral: true });
+        await interaction.deferReply({ ephemeral: true }).catch(() => {});
   
         const allData = db.all();
         let deletedChannels = 0;
@@ -65,7 +64,7 @@ const {
         }
   
         const embed = new EmbedBuilder()
-          .setTitle(emoji.tik + " Destek Sistemi Sıfırlandı")
+          .setTitle("<a:onay_2:1572348789304332470>" + " Destek Sistemi Sıfırlandı")
           .setDescription(`Destek sistemi başarıyla sıfırlandı.`)
           .addFields([
             { name: "Silinen Destek Kanalları", value: `${deletedChannels}`, inline: true },
@@ -76,13 +75,13 @@ const {
           .setFooter({ text: config.footer || "Destek sistemi artık tamamen kaldırıldı." })
           .setTimestamp();
   
-        await interaction.editReply({ embeds: [embed] });
+        await interaction.editReply({ embeds: [embed] }).catch(() => {});
       } catch (mainError) {
         console.error("Destek sıfırlama sırasında ana hata:", mainError);
         if (!interaction.replied) {
           await interaction.editReply({
-            content: emoji.carpi + " | Sistem sıfırlanırken bir hata oluştu. Lütfen konsolu kontrol edin.",
-          });
+            content: "<:carpi:1573710006044590201>" + " | Sistem sıfırlanırken bir hata oluştu. Lütfen konsolu kontrol edin.",
+          }).catch(() => {});
         }
       }
     },

@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Client, EmbedBuilder, PermissionsBitField } = require("discord.js");
 const db = require("croxydb");
 
@@ -18,41 +17,41 @@ module.exports = {
     if (
       !interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)
     ) {
-      return interaction.reply({
+      return await interaction.reply({
         content:
-          emoji.carpi + " | Bu komutu kullanmak için **Sunucuyu Yönet** yetkisine sahip olmalısınız!",
+          "<:carpi:1573710006044590201>" + " | Bu komutu kullanmak için **Sunucuyu Yönet** yetkisine sahip olmalısınız!",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
     const cekilisId = interaction.options.getString("çekiliş_id");
 
     const aktifCekilis = db.get(`cekilis_${cekilisId}`);
     if (aktifCekilis) {
-      return interaction.reply({
+      return await interaction.reply({
         content:
-          emoji.carpi + " | Bu çekiliş hala devam ediyor! Lütfen çekilişin tamamlanmasını bekleyin.",
+          "<:carpi:1573710006044590201>" + " | Bu çekiliş hala devam ediyor! Lütfen çekilişin tamamlanmasını bekleyin.",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
     const cekilisData = db.get(`tamamlanmis_cekilis_${cekilisId}`);
     if (!cekilisData) {
-      return interaction.reply({
+      return await interaction.reply({
         content:
-          emoji.carpi + " | Bu ID'ye sahip tamamlanmış bir çekiliş bulunamadı! Lütfen doğru mesaj ID'sini girin.",
+          "<:carpi:1573710006044590201>" + " | Bu ID'ye sahip tamamlanmış bir çekiliş bulunamadı! Lütfen doğru mesaj ID'sini girin.",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
     const kanal = await client.channels
       .fetch(cekilisData.kanalId)
       .catch(() => null);
     if (!kanal) {
-      return interaction.reply({
-        content: emoji.carpi + " | Çekilişin kanalı bulunamadı! Kanal silinmiş olabilir.",
+      return await interaction.reply({
+        content: "<:carpi:1573710006044590201>" + " | Çekilişin kanalı bulunamadı! Kanal silinmiş olabilir.",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
     let kazananlar = [];
@@ -65,7 +64,7 @@ module.exports = {
     }
 
     const resultEmbed = new EmbedBuilder()
-      .setTitle(emoji.kbdDiscordLink + " Çekiliş Yeniden Çekildi!")
+      .setTitle("<:link:1573709734693961859>" + " Çekiliş Yeniden Çekildi!")
       .setDescription(
         `
         **Ödül:** ${cekilisData.ödül}
@@ -97,13 +96,13 @@ module.exports = {
     await interaction.reply({
       content:
         kazananlar.length > 0
-          ? `${emoji.kbdOyun} **${
+          ? `<:oyun:1573710158490767503> **${
               cekilisData.ödül
             }** çekilişinin yeni kazananları: ${kazananlar
               .map((id) => `<@${id}>`)
               .join(", ")}! Tebrikler!`
-          : emoji.carpi + " Katılım olmadı, yeni kazanan seçilemedi!",
+          : "<:carpi:1573710006044590201>" + " Katılım olmadı, yeni kazanan seçilemedi!",
       embeds: [resultEmbed],
-    });
+    }).catch(() => {});
   },
 };

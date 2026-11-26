@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { PermissionsBitField, EmbedBuilder } = require("discord.js");
 
 module.exports = {
@@ -19,18 +18,18 @@ module.exports = {
 
     // Kullanıcı ses kanalında mı?
     if (!targetMember || !targetMember.voice.channel) {
-      return interaction.reply({
-        content: emoji.carpi + " | Bu komut sadece **ses kanalında olan kullanıcılar** için kullanılabilir.",
+      return await interaction.reply({
+        content: "<:carpi:1573710006044590201>" + " | Bu komut sadece **ses kanalında olan kullanıcılar** için kullanılabilir.",
         ephemeral: true
-      });
+      }).catch(() => {});
     }
 
     // Kullanıcının kulaklığı açık mı?
     if (!targetMember.voice.deaf) {
-      return interaction.reply({
-        content: emoji.kbdNews + " | Kullanıcının kulaklığı açık, uyandırmaya gerek yok.",
+      return await interaction.reply({
+        content: "📰" + " | Kullanıcının kulaklığı açık, uyandırmaya gerek yok.",
         ephemeral: true
-      });
+      }).catch(() => {});
     }
 
     const originalChannel = targetMember.voice.channel;
@@ -44,30 +43,30 @@ module.exports = {
       .map(c => c);
 
     if (voiceChannels.length < 1) {
-      return interaction.reply({
-        content: emoji.carpi + " | Kullanıcıyı taşıyabileceğim başka bir ses kanalı bulamıyorum.",
+      return await interaction.reply({
+        content: "<:carpi:1573710006044590201>" + " | Kullanıcıyı taşıyabileceğim başka bir ses kanalı bulamıyorum.",
         ephemeral: true
-      });
+      }).catch(() => {});
     }
 
-    await interaction.reply(`${emoji.kbdDiscordLink} | ${targetMember} kullanıcısı uyandırılıyor...`);
+    await interaction.reply(`<:link:1573709734693961859> | ${targetMember} kullanıcısı uyandırılıyor...`).catch(() => {});
 
     for (const channel of voiceChannels) {
       try {
         if (!targetMember.voice.channel) {
-          return interaction.followUp({
-            content: emoji.carpi + " | Kullanıcı artık bir sesli kanalda değil.",
+          return await interaction.followUp({
+            content: "<:carpi:1573710006044590201>" + " | Kullanıcı artık bir sesli kanalda değil.",
             ephemeral: true
-          });
+          }).catch(() => {});
         }
 
         await targetMember.voice.setChannel(channel);
         await new Promise(resolve => setTimeout(resolve, 1000));
       } catch {
-        return interaction.followUp({
-          content: emoji.carpi + " | Kullanıcı bir sesli kanalda değil.",
+        return await interaction.followUp({
+          content: "<:carpi:1573710006044590201>" + " | Kullanıcı bir sesli kanalda değil.",
           ephemeral: true
-        });
+        }).catch(() => {});
       }
     }
 
@@ -76,19 +75,19 @@ module.exports = {
         await targetMember.voice.setChannel(originalChannel);
       }
     } catch {
-      return interaction.followUp({
-        content: emoji.carpi + " | Kullanıcı geri taşınamadı çünkü bir sesli kanalda değil.",
+      return await interaction.followUp({
+        content: "<:carpi:1573710006044590201>" + " | Kullanıcı geri taşınamadı çünkü bir sesli kanalda değil.",
         ephemeral: true
-      });
+      }).catch(() => {});
     }
 
     const embed = new EmbedBuilder()
       .setColor("Green")
-      .setTitle(emoji.kbdZil + " Kullanıcı Uyandırıldı")
+      .setTitle("<a:bildirim:1573708365920469072>" + " Kullanıcı Uyandırıldı")
       .setDescription(`${targetMember} kullanıcısı başarıyla ses kanallarında dolaştırıldı ve geri getirildi.`)
       .setFooter({ text: `İşlemi yapan: ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
       .setTimestamp();
 
-    interaction.followUp({ embeds: [embed] });
+    await interaction.followUp({ embeds: [embed] }).catch(() => {});
   }
 };

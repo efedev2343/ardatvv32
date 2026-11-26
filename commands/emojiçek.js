@@ -1,4 +1,3 @@
-const emj = require("../emoji.js");
 const { Client, EmbedBuilder } = require('discord.js');
 
 module.exports = {
@@ -26,18 +25,18 @@ module.exports = {
       const sourceServer = await client.guilds.fetch(sourceServerId).catch(() => null);
       
       if (!sourceServer) {
-        return interaction.reply({ 
+        return await interaction.reply({ 
           content: 'Bot belirtilen sunucuda bulunmuyor veya sunucu ID geçersiz!', 
           ephemeral: true 
-        });
+        }).catch(() => {});
       }
 
       // Sunucu bilgilerini kontrol et
       if (!sourceServer.available) {
-        return interaction.reply({ 
+        return await interaction.reply({ 
           content: 'Belirtilen sunucu şu anda kullanılamıyor!', 
           ephemeral: true 
-        });
+        }).catch(() => {});
       }
 
       const emojis = await sourceServer.emojis.fetch();
@@ -46,10 +45,9 @@ module.exports = {
       const startEmbed = new EmbedBuilder()
         .setTitle('Emoji Çekme Başladı')
         .setDescription(`"${sourceServer.name}" sunucusundan emojiler çekiliyor...`)
-        .setImage("https://i.hizliresim.com/t7avr37.gif")
         .setColor('Yellow');
 
-      initialMessage = await interaction.reply({ embeds: [startEmbed], fetchReply: true });
+      initialMessage = await interaction.reply({ embeds: [startEmbed], fetchReply: true }).catch(() => {});
 
       let addedCount = 0;
       let skippedCount = 0;
@@ -88,12 +86,11 @@ module.exports = {
         .setTitle('Emoji Çekme Tamamlandı')
         .setDescription([
           `**"${sourceServer.name}" sunucusundan emoji çekme işlemi tamamlandı!**`,
-          `${emj.tik} **Eklendi:** ${addedCount}`,
-          `${emj.kbdDiscordLink} **Atlandı:** ${skippedCount}`,
-          `${emj.carpi} **Başarısız:** ${failedCount}`,
+          `<a:onay_2:1572348789304332470> **Eklendi:** ${addedCount}`,
+          `<:link:1573709734693961859> **Atlandı:** ${skippedCount}`,
+          `<:carpi:1573710006044590201> **Başarısız:** ${failedCount}`,
           failedCount > 0 ? `\n**Başarısız Olan Emojiler:** ${failedEmojis.join(', ')}` : ''
         ].join('\n'))
-        .setImage("https://i.hizliresim.com/t7avr37.gif")
         .setColor(failedCount > 0 ? 'Orange' : 'Green')
         .setFooter({
           text: `Kullanıldığı zaman: ${new Date().toLocaleString()}`,
@@ -101,7 +98,7 @@ module.exports = {
         });
 
       await initialMessage.delete().catch(() => {});
-      await interaction.followUp({ embeds: [completeEmbed] });
+      await interaction.followUp({ embeds: [completeEmbed] }).catch(() => {});
 
     } catch (error) {
       console.error('Bir hata oluştu:', error);
@@ -116,10 +113,10 @@ module.exports = {
         errorMessage = 'Botun bu sunucudaki emojileri görme yetkisi yok!';
       }
 
-      interaction.followUp({ 
+      await interaction.followUp({ 
         content: errorMessage, 
         ephemeral: true 
-      });
+      }).catch(() => {});
     }
   }
 };

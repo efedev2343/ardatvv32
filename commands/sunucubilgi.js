@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const {
   Client,
   EmbedBuilder,
@@ -19,7 +18,7 @@ module.exports = {
   run: async (client, interaction) => {
     try {
       // Defer reply to handle longer processing
-      await interaction.deferReply();
+      await interaction.deferReply().catch(() => {});
 
       // Fetch guild data
       const { guild } = interaction;
@@ -48,12 +47,12 @@ module.exports = {
 
       // Region mapping with broader support
       const bölgeler = {
-        "tr": emoji.kbdDiscordLink + " Türkiye",
-        "en-US": emoji.kbdDiscordLink + " Amerika",
-        "en-GB": emoji.kbdDiscordLink + " Birleşik Krallık",
-        "de": emoji.kbdDiscordLink + " Almanya",
-        "fr": emoji.kbdDiscordLink + " Fransa",
-        "ja": emoji.kbdDiscordLink + " Japonya",
+        "tr": "<:link:1573709734693961859>" + " Türkiye",
+        "en-US": "<:link:1573709734693961859>" + " Amerika",
+        "en-GB": "<:link:1573709734693961859>" + " Birleşik Krallık",
+        "de": "<:link:1573709734693961859>" + " Almanya",
+        "fr": "<:link:1573709734693961859>" + " Fransa",
+        "ja": "<:link:1573709734693961859>" + " Japonya",
       };
       const ülke = bölgeler[guild.preferredLocale] || guild.preferredLocale;
 
@@ -104,35 +103,35 @@ module.exports = {
       // Embed definitions
       const embedler = {
         genel: createEmbed(
-          emoji.kbdNews + " Sunucu Genel Bilgileri",
+          "📰" + " Sunucu Genel Bilgileri",
           "#9b59b6",
           [
-            { name: emoji.kbdApi + " Sunucu Adı", value: guild.name || "Bilinmiyor", inline: true },
-            { name: emoji.kbdApi + " Sunucu ID", value: guild.id, inline: true },
-            { name: emoji.kbdTac + " Sahip", value: sahipBilgi, inline: true },
-            { name: emoji.kbdWebsite + " Bölge", value: ülke, inline: true },
-            { name: emoji.kbdCalisma + " Kuruluş", value: moment(guild.createdAt).format("LLL"), inline: true },
-            { name: emoji.admin + "Doğrulama", value: doğrulama, inline: true },
-            { name: emoji.kbdUser + " Üye Sayısı", value: `${memberCount} (İnsan: ${humanCount}, Bot: ${botCount})`, inline: true },
-            { name: emoji.kbdOyun + " Boost Seviyesi", value: `Seviye ${boostSeviyesi} (${boostSayısı} boost)`, inline: true },
-            { name: emoji.carpi + " Yasaklama Sayısı", value: `${banSayısı}`, inline: true },
+            { name: "🧩" + " Sunucu Adı", value: guild.name || "Bilinmiyor", inline: true },
+            { name: "🧩" + " Sunucu ID", value: guild.id, inline: true },
+            { name: "<:tac:1573708100500721726>" + " Sahip", value: sahipBilgi, inline: true },
+            { name: "<:website:1573704993892995112>" + " Bölge", value: ülke, inline: true },
+            { name: "<:dev:1572351739561119744>" + " Kuruluş", value: moment(guild.createdAt).format("LLL"), inline: true },
+            { name: "<:yetkili:1573489150533836841>" + "Doğrulama", value: doğrulama, inline: true },
+            { name: "<:uye:1573466419541180436>" + " Üye Sayısı", value: `${memberCount} (İnsan: ${humanCount}, Bot: ${botCount})`, inline: true },
+            { name: "<:oyun:1573710158490767503>" + " Boost Seviyesi", value: `Seviye ${boostSeviyesi} (${boostSayısı} boost)`, inline: true },
+            { name: "<:carpi:1573710006044590201>" + " Yasaklama Sayısı", value: `${banSayısı}`, inline: true },
           ],
           guild.iconURL({ dynamic: true }),
           "Sunucu Bilgi Paneli"
         ),
 
         kanallar: createEmbed(
-          emoji.kbdNews + " Kanal Bilgileri",
+          "📰" + " Kanal Bilgileri",
           "#3498db",
           [
             {
-              name: emoji.kbdApi + " Kanal Sayısı",
+              name: "🧩" + " Kanal Sayısı",
               value: [
                 `Toplam: \`${guild.channels.cache.size}\``,
-                `> ${emoji.kbdNews} Kategori: \`${kanalSayısı.kategori || 0}\``,
-                `> ${emoji.kbdNews} Yazı: \`${kanalSayısı.yazı || 0}\``,
-                `> ${emoji.kbdZil} Ses: \`${kanalSayısı.ses || 0}\``,
-                `> ${emoji.kbdNews} Forum: \`${kanalSayısı.altbaşlık || 0}\``,
+                `> 📰 Kategori: \`${kanalSayısı.kategori || 0}\``,
+                `> 📰 Yazı: \`${kanalSayısı.yazı || 0}\``,
+                `> <a:bildirim:1573708365920469072> Ses: \`${kanalSayısı.ses || 0}\``,
+                `> 📰 Forum: \`${kanalSayısı.altbaşlık || 0}\``,
               ].join("\n"),
             },
           ],
@@ -141,24 +140,24 @@ module.exports = {
         ),
 
         emojiler: createEmbed(
-          emoji.kbdOyun + " Emoji Bilgileri",
+          "<:oyun:1573710158490767503>" + " Emoji Bilgileri",
           "#2ecc71",
           [
-            { name: emoji.kbdNews + " Toplam Emoji", value: `${guild.emojis.cache.size}`, inline: true },
-            { name: emoji.kbdOyun + " Animasyonlu", value: `${guild.emojis.cache.filter((e) => e.animated).size}`, inline: true },
-            { name: emoji.kbdNews + " Normal", value: `${guild.emojis.cache.filter((e) => !e.animated).size}`, inline: true },
-            { name: emoji.kbdNews + " Emojiler", value: emojiBilgi },
+            { name: "📰" + " Toplam Emoji", value: `${guild.emojis.cache.size}`, inline: true },
+            { name: "<:oyun:1573710158490767503>" + " Animasyonlu", value: `${guild.emojis.cache.filter((e) => e.animated).size}`, inline: true },
+            { name: "📰" + " Normal", value: `${guild.emojis.cache.filter((e) => !e.animated).size}`, inline: true },
+            { name: "📰" + " Emojiler", value: emojiBilgi },
           ],
           guild.iconURL({ dynamic: true }),
           "Sunucu Emojileri"
         ),
 
         roller: createEmbed(
-          emoji.kbdOyun + " Rol Bilgileri",
+          "<:oyun:1573710158490767503>" + " Rol Bilgileri",
           "#f39c12",
           [
-            { name: emoji.kbdNews + " Toplam Rol", value: `${guild.roles.cache.size}`, inline: true },
-            { name: emoji.kbdNews + " İlk 15 Rol", value: rolBilgi },
+            { name: "📰" + " Toplam Rol", value: `${guild.roles.cache.size}`, inline: true },
+            { name: "📰" + " İlk 15 Rol", value: rolBilgi },
           ],
           guild.iconURL({ dynamic: true }),
           "Sunucu Rolleri"
@@ -168,14 +167,14 @@ module.exports = {
       // Select menu with enhanced styling
       const menu = new StringSelectMenuBuilder()
         .setCustomId("sunucuBilgiMenu")
-        .setPlaceholder(emoji.kbdCalisma + " Bilgi Kategorisi Seçin")
+        .setPlaceholder("<:dev:1572351739561119744>" + " Bilgi Kategorisi Seçin")
         .setMinValues(1)
         .setMaxValues(1)
         .addOptions(
-          { label: "Genel Bilgiler", value: "genel", emoji: emoji.kbdNews, description: "Sunucunun temel bilgileri" },
-          { label: "Kanallar", value: "kanallar", emoji: emoji.kbdNews, description: "Kanal istatistikleri" },
-          { label: "Emojiler", value: "emojiler", emoji: emoji.kbdOyun, description: "Sunucu emojileri" },
-          { label: "Roller", value: "roller", emoji: emoji.kbdOyun, description: "Sunucu rolleri" }
+          { label: "Genel Bilgiler", value: "genel", emoji: "📰", description: "Sunucunun temel bilgileri" },
+          { label: "Kanallar", value: "kanallar", emoji: "📰", description: "Kanal istatistikleri" },
+          { label: "Emojiler", value: "emojiler", emoji: "<:oyun:1573710158490767503>", description: "Sunucu emojileri" },
+          { label: "Roller", value: "roller", emoji: "<:oyun:1573710158490767503>", description: "Sunucu rolleri" }
         );
 
       const row = new ActionRowBuilder().addComponents(menu);
@@ -197,10 +196,10 @@ module.exports = {
       collector.on("collect", async (i) => {
         try {
           const secilen = i.values[0];
-          await i.update({ embeds: [embedler[secilen]], components: [row] });
+          await i.update({ embeds: [embedler[secilen]], components: [row] }).catch(() => {});
         } catch (error) {
           console.error("Menu interaction error:", error);
-          await i.reply({ content: "Bir hata oluştu, lütfen tekrar deneyin.", ephemeral: true });
+          await i.reply({ content: "Bir hata oluştu, lütfen tekrar deneyin.", ephemeral: true }).catch(() => {});
         }
       });
 
@@ -209,9 +208,9 @@ module.exports = {
           // Disable menu after timeout
           const disabledMenu = new StringSelectMenuBuilder(menu)
             .setDisabled(true)
-            .setPlaceholder(emoji.kbdCalisma + " Süre doldu, tekrar çalıştırın");
+            .setPlaceholder("<:dev:1572351739561119744>" + " Süre doldu, tekrar çalıştırın");
           const disabledRow = new ActionRowBuilder().addComponents(disabledMenu);
-          await interaction.editReply({ components: [disabledRow] });
+          await interaction.editReply({ components: [disabledRow] }).catch(() => {});
         } catch (error) {
           console.error("Collector end error:", error);
         }
@@ -222,7 +221,7 @@ module.exports = {
       await interaction.editReply({
         content: "Bir hata oluştu, lütfen daha sonra tekrar deneyin.",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
   },
 };

@@ -28,11 +28,11 @@ module.exports = {
     const modRole = interaction.guild.roles.cache.get(modRoleID);
 
     if (!modRole) {
-      return interaction.reply({ content: "Mod rolü ayarlanmamış. Lütfen önce mod rolünü ayarlayın.", ephemeral: true });
+      return await interaction.reply({ content: "Mod rolü ayarlanmamış. Lütfen önce mod rolünü ayarlayın.", ephemeral: true }).catch(() => {});
     }
 
     if (!interaction.member.roles.cache.has(modRole.id)) {
-      return interaction.reply({ content: "Bu komutu kullanmak için yeterli yetkiniz yok.", ephemeral: true });
+      return await interaction.reply({ content: "Bu komutu kullanmak için yeterli yetkiniz yok.", ephemeral: true }).catch(() => {});
     }
 
    
@@ -40,7 +40,7 @@ module.exports = {
     const reason = interaction.options.getString("sebep");
 
     if (!user || !reason) {
-      return interaction.reply({ content: "Lütfen bir kullanıcı seçin ve uyarı sebebini belirtin.", ephemeral: true });
+      return await interaction.reply({ content: "Lütfen bir kullanıcı seçin ve uyarı sebebini belirtin.", ephemeral: true }).catch(() => {});
     }
 
     

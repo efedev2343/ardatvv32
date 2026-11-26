@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder, PermissionsBitField } = require("discord.js");
 const db = require("croxydb");
 
@@ -10,20 +9,20 @@ module.exports = {
   run: async (client, interaction) => {
 
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageNicknames)) {
-      return interaction.reply({
-        content: emoji.carpi + "  | İsimleri Yönet yetkiniz yok!",
+      return await interaction.reply({
+        content: "<:carpi:1573710006044590201>" + "  | İsimleri Yönet yetkiniz yok!",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
    
     const otoTagVerisi = db.fetch(`ototag_${interaction.guild.id}`);
 
     if (!otoTagVerisi) {
-      return interaction.reply({
-        content: emoji.kbdWarn + "  | Oto-tag sistemi zaten kapalı veya veriler bulunamadı.",
+      return await interaction.reply({
+        content: "⚠️" + "  | Oto-tag sistemi zaten kapalı veya veriler bulunamadı.",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
  
@@ -33,11 +32,11 @@ module.exports = {
     const embed = new EmbedBuilder()
       .setColor("Red")
       .setTitle("Oto-Tag Sistemi Kapatıldı!")
-      .setDescription(emoji.tik + "  | Oto-tag başarıyla devre dışı bırakıldı ve ayarlar sıfırlandı.")
+      .setDescription("<a:onay_2:1572348789304332470>" + "  | Oto-tag başarıyla devre dışı bırakıldı ve ayarlar sıfırlandı.")
       .setFooter({
         text: "Oto-tag sistemini tekrar aktif hale getirebilirsiniz.",
       });
 
-    interaction.reply({ embeds: [embed] });
+    await interaction.reply({ embeds: [embed] }).catch(() => {});
   },
 };

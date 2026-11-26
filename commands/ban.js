@@ -9,7 +9,6 @@ const {
   ButtonBuilder,
   ButtonStyle
 } = require("discord.js");
-const emoji = require("../emoji.js");
 
 module.exports = {
   name: "ban",
@@ -28,27 +27,27 @@ module.exports = {
     try {
       // Yetki kontrolü
       if (!interaction.member.permissions.has(PermissionsBitField.Flags.BanMembers)) {
-        return interaction.reply({
-          content: emoji.carpi + "  | Üyeleri yasaklama yetkin yok!",
+        return await interaction.reply({
+          content: "<:carpi:1573710006044590201>" + "  | Üyeleri yasaklama yetkin yok!",
           ephemeral: true
-        });
+        }).catch(() => {});
       }
 
       const user = interaction.options.getUser("user");
       const member = interaction.guild.members.cache.get(user.id);
 
       if (!member) {
-        return interaction.reply({
-          content: emoji.carpi + "  | Bu kullanıcı sunucuda bulunmuyor.",
+        return await interaction.reply({
+          content: "<:carpi:1573710006044590201>" + "  | Bu kullanıcı sunucuda bulunmuyor.",
           ephemeral: true
-        });
+        }).catch(() => {});
       }
 
       if (!member.bannable) {
-        return interaction.reply({
-          content: emoji.carpi + "  | Kullanıcıyı yasaklamak için yeterli yetkim yok.",
+        return await interaction.reply({
+          content: "<:carpi:1573710006044590201>" + "  | Kullanıcıyı yasaklamak için yeterli yetkim yok.",
           ephemeral: true
-        });
+        }).catch(() => {});
       }
 
       // Modal oluştur
@@ -65,7 +64,7 @@ module.exports = {
       const actionRow = new ActionRowBuilder().addComponents(reasonInput);
       modal.addComponents(actionRow);
 
-      await interaction.showModal(modal);
+      await interaction.showModal(modal).catch(() => {});
 
       // Modal yanıtı bekle
       const submitted = await interaction
@@ -76,19 +75,19 @@ module.exports = {
         .catch(() => null);
 
       if (!submitted) {
-        return interaction.followUp({
-          content: emoji.carpi + "  | Ban işlemi zaman aşımına uğradı veya iptal edildi.",
+        return await interaction.followUp({
+          content: "<:carpi:1573710006044590201>" + "  | Ban işlemi zaman aşımına uğradı veya iptal edildi.",
           ephemeral: true
-        });
+        }).catch(() => {});
       }
 
       const reason = submitted.fields.getTextInputValue("banReason");
 
       // Kullanıcıya özel mesaj gönder
       try {
-        await user.send(`${emoji.carpi} **${interaction.guild.name}** sunucusundan yasaklandınız!\nSebep: ${reason}`);
+        await user.send(`<:carpi:1573710006044590201> **${interaction.guild.name}** sunucusundan yasaklandınız!\nSebep: ${reason}`);
       } catch {
-        console.warn(emoji.kbdWarn + " Kullanıcıya DM gönderilemedi.");
+        console.warn("⚠️" + " Kullanıcıya DM gönderilemedi.");
       }
 
       // Yasaklama işlemi
@@ -98,7 +97,6 @@ module.exports = {
         .setColor("Red")
         .setAuthor({ name: "Ban İşlemi Gerçekleşti", iconURL: interaction.guild.iconURL({ dynamic: true }) })
         .setDescription(`**${user.tag}** adlı kullanıcı **${reason}** sebebiyle yasaklandı.`)
-        .setImage("https://media.giphy.com/media/fe4dDMD2cAU5RfEaCU/giphy.gif")
         .setFooter({ text: `Yasaklayan: ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL() })
         .setTimestamp();
 
@@ -110,7 +108,7 @@ module.exports = {
 
       const deleteButton = new ButtonBuilder()
         .setCustomId(`delete-${interaction.id}`)
-        .setEmoji(emoji.kbdNews)
+        .setEmoji("📰")
         .setStyle(ButtonStyle.Danger);
 
       const row = new ActionRowBuilder().addComponents(unbanButton, deleteButton);
@@ -126,24 +124,24 @@ module.exports = {
 
       collector.on("collect", async (i) => {
         if (i.user.id !== interaction.user.id) {
-          return i.reply({
-            content: emoji.carpi + "  | Bu butonları sadece komutu kullanan kişi yönetebilir!",
+          return await i.reply({
+            content: "<:carpi:1573710006044590201>" + "  | Bu butonları sadece komutu kullanan kişi yönetebilir!",
             ephemeral: true
-          });
+          }).catch(() => {});
         }
 
         if (i.customId === `unban-${user.id}`) {
           try {
             await interaction.guild.bans.remove(user.id);
             await i.reply({
-              content: `${emoji.tik}  | **${user.tag}** adlı kullanıcının yasağı kaldırıldı.`,
+              content: `<a:onay_2:1572348789304332470>  | **${user.tag}** adlı kullanıcının yasağı kaldırıldı.`,
               ephemeral: true
-            });
+            }).catch(() => {});
           } catch (err) {
             await i.reply({
-              content: emoji.carpi + "  | Kullanıcının yasağını kaldıramadım.",
+              content: "<:carpi:1573710006044590201>" + "  | Kullanıcının yasağını kaldıramadım.",
               ephemeral: true
-            });
+            }).catch(() => {});
           }
         }
 
@@ -153,12 +151,12 @@ module.exports = {
       });
 
     } catch (error) {
-      console.error(emoji.carpi + " Ban komutunda hata:", error);
+      console.error("<:carpi:1573710006044590201>" + " Ban komutunda hata:", error);
       if (!interaction.replied && !interaction.deferred) {
-        interaction.reply({
-          content: emoji.carpi + "  | Bir hata oluştu, lütfen tekrar dene.",
+        await interaction.reply({
+          content: "<:carpi:1573710006044590201>" + "  | Bir hata oluştu, lütfen tekrar dene.",
           ephemeral: true
-        });
+        }).catch(() => {});
       }
     }
   }

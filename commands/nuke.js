@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Client, CommandInteraction, PermissionsBitField, EmbedBuilder } = require("discord.js");
 
 module.exports = {
@@ -11,18 +10,18 @@ module.exports = {
     
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageChannels)) {
       return interaction.reply({
-        content: emoji.carpi + " Bu komutu kullanmak için `Kanalları Yönet` yetkisine sahip olmalısınız.",
+        content: "<:carpi:1573710006044590201>" + " Bu komutu kullanmak için `Kanalları Yönet` yetkisine sahip olmalısınız.",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
    
     const botPermissions = interaction.guild.members.me.permissions;
     if (!botPermissions.has(PermissionsBitField.Flags.ManageChannels)) {
       return interaction.reply({
-        content: emoji.carpi + " Bu komutu kullanabilmem için `Kanalları Yönet` yetkisine ihtiyacım var. Lütfen botun yetkilerini kontrol edin.",
+        content: "<:carpi:1573710006044590201>" + " Bu komutu kullanabilmem için `Kanalları Yönet` yetkisine ihtiyacım var. Lütfen botun yetkilerini kontrol edin.",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
     const channel = interaction.channel;
@@ -46,10 +45,10 @@ module.exports = {
       };
 
      
-      await interaction.reply({
-        content: `${emoji.kbdWarn} **${channel.name}** kanalını nukelemek istediğinize emin misiniz? Bu işlem geri alınamaz! (10 saniye içinde "Evet" yazın)`,
+      interaction.reply({
+        content: `⚠️ **${channel.name}** kanalını nukelemek istediğinize emin misiniz? Bu işlem geri alınamaz! (10 saniye içinde "Evet" yazın)`,
         ephemeral: false
-      });
+      }).catch(() => {});
 
     
       const filter = m => m.author.id === interaction.user.id && m.content.toLowerCase() === 'evet';
@@ -63,9 +62,9 @@ module.exports = {
           } catch (deleteError) {
             if (deleteError.code === 50074) {
               return interaction.followUp({
-                content: emoji.carpi + " Bu kanal topluluk sunucusu için gerekli bir kanal olduğundan silinemez!",
+                content: "<:carpi:1573710006044590201>" + " Bu kanal topluluk sunucusu için gerekli bir kanal olduğundan silinemez!",
                 ephemeral: true
-              });
+              }).catch(() => {});
             }
             throw deleteError; 
           }
@@ -75,14 +74,13 @@ module.exports = {
 
           
           const embed = new EmbedBuilder()
-            .setTitle(emoji.carpi + " KALKIŞA HAZIR OLUN!")
+            .setTitle("<:carpi:1573710006044590201>" + " KALKIŞA HAZIR OLUN!")
             .setColor("#FF0000")
             .setDescription(`**${channelData.name}** kanalı başarıyla nukelandı!`)
             .addFields(
               { name: "Nukeleyen Yetkili", value: interaction.user.tag, inline: true },
               { name: "Zaman", value: `<t:${Math.floor(Date.now() / 1000)}:R>`, inline: true }
             )
-            .setImage("https://media.giphy.com/media/oe33xf3B50fsc/giphy.gif")
             .setFooter({ 
               text: `${interaction.guild.name} | Nuke Komutu`,
               iconURL: interaction.guild.iconURL() 
@@ -95,27 +93,27 @@ module.exports = {
         } catch (error) {
           console.error("Nuke hatası:", error);
           interaction.followUp({
-            content: `${emoji.carpi} Kanal nukelenirken bir hata oluştu! Hata: ${error.message}`,
+            content: `<:carpi:1573710006044590201> Kanal nukelenirken bir hata oluştu! Hata: ${error.message}`,
             ephemeral: true
-          });
+          }).catch(() => {});
         }
       });
 
       collector.on('end', collected => {
         if (collected.size === 0) {
           interaction.followUp({
-            content: emoji.carpi + " Nuke işlemi zaman aşımına uğradı veya iptal edildi.",
+            content: "<:carpi:1573710006044590201>" + " Nuke işlemi zaman aşımına uğradı veya iptal edildi.",
             ephemeral: true
-          });
+          }).catch(() => {});
         }
       });
 
     } catch (error) {
       console.error("Hata:", error);
       interaction.reply({
-        content: `${emoji.carpi} Bir hata oluştu! Hata: ${error.message}`,
+        content: `<:carpi:1573710006044590201> Bir hata oluştu! Hata: ${error.message}`,
         ephemeral: true
-      });
+      }).catch(() => {});
     }
   }
 };

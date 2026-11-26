@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Client, GatewayIntentBits, EmbedBuilder } = require('discord.js');
 const googleTTS = require('google-tts-api');
 const { 
@@ -33,25 +32,25 @@ module.exports = {
     const voiceChannel = member.voice.channel;
 
     if (!voiceChannel) {
-      return interaction.reply({ 
+      return await interaction.reply({ 
         embeds: [
           new EmbedBuilder()
             .setColor('#ff0000')
-            .setDescription(emoji.carpi + '  Sesli bir kanalda olmanız gerekiyor!')
+            .setDescription("<:carpi:1573710006044590201>" + '  Sesli bir kanalda olmanız gerekiyor!')
         ],
         ephemeral: true 
-      });
+      }).catch(() => {});
     }
 
     if (metin.length > 200) {
-      return interaction.reply({ 
+      return await interaction.reply({ 
         embeds: [
           new EmbedBuilder()
             .setColor('#ff0000')
-            .setDescription(emoji.carpi + '  Metin 200 karakterden uzun olamaz!')
+            .setDescription("<:carpi:1573710006044590201>" + '  Metin 200 karakterden uzun olamaz!')
         ],
         ephemeral: true 
-      });
+      }).catch(() => {});
     }
 
     if (!queueMap.has(interaction.guild.id)) {
@@ -102,15 +101,15 @@ module.exports = {
         .setFooter({ text: `Talep eden: ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
         .setTimestamp();
 
-      await interaction.reply({ embeds: [embed] });
+      await interaction.reply({ embeds: [embed] }).catch(() => {});
 
     } catch (error) {
       console.error('Hata:', error);
       const errorEmbed = new EmbedBuilder()
         .setColor('#ff0000')
-        .setDescription(emoji.carpi + '  Bir hata oluştu, lütfen daha sonra tekrar deneyin.');
+        .setDescription("<:carpi:1573710006044590201>" + '  Bir hata oluştu, lütfen daha sonra tekrar deneyin.');
       
-      await interaction.reply({ embeds: [errorEmbed], ephemeral: true });
+      await interaction.reply({ embeds: [errorEmbed], ephemeral: true }).catch(() => {});
     }
   }
 };

@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Client, EmbedBuilder, PermissionsBitField } = require("discord.js");
 const db = require("croxydb")
 module.exports = {
@@ -26,7 +25,7 @@ module.exports = {
 
   run: async(client, interaction) => {
     const { user, guild, options } = interaction;
-    if(!interaction.member.permissions.has(PermissionsBitField.Flags.ManageRoles)) return interaction.reply({content: emoji.carpi + "  | Rolleri Yönet Yetkin Yok!", ephemeral: true})
+    if(!interaction.member.permissions.has(PermissionsBitField.Flags.ManageRoles)) return await interaction.reply({content: "<:carpi:1573710006044590201>" + "  | Rolleri Yönet Yetkin Yok!", ephemeral: true}).catch(() => {})
  
     const reklamEngelSystemTrue = options.getString("seçenek");
     const reklamEngelSystem = db.fetch(`reklamengel_${interaction.guild.id}`)
@@ -38,33 +37,31 @@ module.exports = {
         
         if (reklamEngelSystem && reklamEngelSystemDate) {
             const date = new EmbedBuilder()
-            .setDescription(`${emoji.carpi}  | Bu sistem <t:${parseInt(reklamEngelSystemDate.date / 1000)}:R> önce açılmış!`)
+            .setDescription(`<:carpi:1573710006044590201>  | Bu sistem <t:${parseInt(reklamEngelSystemDate.date / 1000)}:R> önce açılmış!`)
             .setColor("Red")
 
-        return interaction.reply({ embeds: [date] })
+        return await interaction.reply({ embeds: [date] }).catch(() => {})
         }
   
         db.set(`reklamengel_${interaction.guild.id}`, true)
 		db.set(`reklamengelDate_${interaction.guild.id}`, { date: Date.now() })
         const embed = new EmbedBuilder()
-        .setDescription(`${emoji.tik}  | Başarılı bir şekilde sistem açıldı!`)
-        .setImage("https://media.tenor.com/XeIdtr6QSjIAAAAM/shuna.gif")
+        .setDescription(`<:reklam:1573706753579946159> <a:onay_2:1572348789304332470>  | Başarılı bir şekilde sistem açıldı!`)
         .setColor("Green")
 
-        return interaction.reply({ embeds: [embed] });
+        return await interaction.reply({ embeds: [embed] }).catch(() => {});
       }
   
       case "kapat": {
-        if(!reklamEngelSystem) return interaction.reply({ content: emoji.carpi + "  | Bu sistem zaten kapalı?" });
+        if(!reklamEngelSystem) return await interaction.reply({ content: "<:carpi:1573710006044590201>" + "  | Bu sistem zaten kapalı?" }).catch(() => {});
   
         db.delete(`reklamengel_${interaction.guild.id}`)
 		db.delete(`reklamengelDate_${interaction.guild.id}`)
         const embed = new EmbedBuilder()
-        .setDescription(`${emoji.tik}  | Başarılı bir şekilde sistem kapatıldı!`)
-        .setImage("https://media.tenor.com/XeIdtr6QSjIAAAAM/shuna.gif")
+        .setDescription(`<:reklam:1573706753579946159> <:carpi:1573710006044590201>  | Başarılı bir şekilde sistem kapatıldı!`)
         .setColor("Green")
 
-        return interaction.reply({ embeds: [embed] });
+        return await interaction.reply({ embeds: [embed] }).catch(() => {});
       }
     }
 

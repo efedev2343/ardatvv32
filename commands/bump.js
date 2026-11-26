@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Client, EmbedBuilder, PermissionsBitField, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const db = require("croxydb");
 const config = require("../config.json");
@@ -17,26 +16,26 @@ module.exports = {
       const bumpAktif = db.get(`bumpSistemi_${guildId}`);
       if (bumpAktif !== "acik") {
         return await interaction.reply({
-          content: emoji.carpi + " | Bump sistemi bu sunucuda kurulu değildir veya etkin değil! Lütfen önce `/bump-kur` komutu ile bump sistemini kurun.",
+          content: "<:carpi:1573710006044590201>" + " | Bump sistemi bu sunucuda kurulu değildir veya etkin değil! Lütfen önce `/bump-kur` komutu ile bump sistemini kurun.",
           ephemeral: true
-        });
+        }).catch(() => {});
       }
 
       // Tanıtım kanalı kontrolü
       const tanıtımKanalId = db.get(`tanıtChannel_${guildId}`);
       if (!tanıtımKanalId) {
         return await interaction.reply({
-          content: emoji.carpi + " | Tanıtım kanalı ayarlanmamış! Lütfen önce `/bump-kanal-ayarla` komutu ile tanıtım kanalını ayarlayın.",
+          content: "<:carpi:1573710006044590201>" + " | Tanıtım kanalı ayarlanmamış! Lütfen önce `/bump-kanal-ayarla` komutu ile tanıtım kanalını ayarlayın.",
           ephemeral: true
-        });
+        }).catch(() => {});
       }
 
       // Yetki kontrolü
       if (!interaction.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
         return await interaction.reply({
-          content: emoji.carpi + " | Bu komutu kullanmak için yönetici yetkisine sahip olmalısınız!",
+          content: "<:carpi:1573710006044590201>" + " | Bu komutu kullanmak için yönetici yetkisine sahip olmalısınız!",
           ephemeral: true
-        });
+        }).catch(() => {});
       }
 
       // Cooldown kontrolü
@@ -52,10 +51,10 @@ module.exports = {
         return await interaction.reply({
           content: `<@${userId}> **${minutes} dakika sonra** tekrar deneyin.`,
           ephemeral: true
-        });
+        }).catch(() => {});
       }
 
-      await interaction.deferReply({ ephemeral: true });
+      await interaction.deferReply({ ephemeral: true }).catch(() => {});
       db.set(cooldownKey, now);
 
       // Sunucu bilgilerini al
@@ -76,9 +75,9 @@ module.exports = {
       // Butonları oluştur (geçersiz linkler eklenmez)
       const row = new ActionRowBuilder();
       const bumpLinkler = [
-        { label: 'Sunucuya Git', url: guvenliURL(inviteLink), emoji: emoji.kbdReklam },
-        { label: 'Botu Ekle', url: guvenliURL(config["bot-davet"]), emoji: emoji.kbdBot },
-        { label: 'Destek Sunucusu', url: guvenliURL(config["desteksunucu"]), emoji: emoji.kbdDiscordLink },
+        { label: 'Sunucuya Git', url: guvenliURL(inviteLink), emoji: "<:reklam:1573706753579946159>" },
+        { label: 'Botu Ekle', url: guvenliURL(config["bot-davet"]), emoji: "<:bots:1572349347323183254>" },
+        { label: 'Destek Sunucusu', url: guvenliURL(config["desteksunucu"]), emoji: "<:link:1573709734693961859>" },
       ];
       for (const link of bumpLinkler) {
         if (link.url) {
@@ -98,12 +97,12 @@ module.exports = {
         .setColor("#f1c40f")
         .setThumbnail(currentGuildIcon)
         .setDescription(
-          `**${emoji.kbdZil} Öne Çıkaran:**\n<@${interaction.user.id}> \`(${interaction.user.id})\`\n\n` +
-          `**${emoji.kbdTac}  Sunucu Sahibi:**\n<@${currentGuild.ownerId}> \`(${currentGuild.ownerId})\`\n\n` +
-          `**${emoji.kbdApi} Bir Sonraki Öne Çıkartma:**\n1 saat sonra\n\n` +
-          `**${emoji.kbdPartner}  Sunucu Açıklaması:**\n${guildDescription}\n\n` +
-          `**${emoji.kbdBumpkedi} Üye Sayısı:**\n${currentGuild.memberCount}\n\n` +
-          `**${emoji.kbdNews}  Kuruluş Tarihi:**\n${yearsDiff} yıl önce (${createdDate.toLocaleDateString()})`
+          `**<a:bildirim:1573708365920469072> Öne Çıkaran:**\n<@${interaction.user.id}> \`(${interaction.user.id})\`\n\n` +
+          `**<:tac:1573708100500721726>  Sunucu Sahibi:**\n<@${currentGuild.ownerId}> \`(${currentGuild.ownerId})\`\n\n` +
+          `**🧩 Bir Sonraki Öne Çıkartma:**\n1 saat sonra\n\n` +
+          `**🤝  Sunucu Açıklaması:**\n${guildDescription}\n\n` +
+          `**<:bumpcedy:1573707369962283069> Üye Sayısı:**\n${currentGuild.memberCount}\n\n` +
+          `**📰  Kuruluş Tarihi:**\n${yearsDiff} yıl önce (${createdDate.toLocaleDateString()})`
         )
         .setFooter({ text: "Sunucuya katılmak için aşağıdaki butona tıklayın!" })
         .setImage(client.user.displayAvatarURL({ dynamic: true, size: 1024 }));
@@ -127,26 +126,26 @@ module.exports = {
           });
           sentCount++;
         } catch (err) {
-          console.error(`${emoji.carpi} ${guild.name} sunucusuna gönderilemedi.`, err);
+          console.error(`<:carpi:1573710006044590201> ${guild.name} sunucusuna gönderilemedi.`, err);
           errorCount++;
         }
       }
 
       await interaction.editReply({
         content: ` Tanıtım başarıyla ${sentCount} sunucuya gönderildi! ${errorCount > 0 ? `(${errorCount} sunucuya gönderilemedi)` : ''}`,
-      });
+      }).catch(() => {});
 
     } catch (error) {
       console.error("Bump komutunda hata:", error);
       if (!interaction.replied && !interaction.deferred) {
         await interaction.reply({
-          content: emoji.carpi + " Bump gönderilirken bir hata oluştu!",
+          content: "<:carpi:1573710006044590201>" + " Bump gönderilirken bir hata oluştu!",
           ephemeral: true
-        });
+        }).catch(() => {});
       } else {
         await interaction.editReply({
-          content: emoji.carpi + " Bump gönderilirken bir hata oluştu!",
-        });
+          content: "<:carpi:1573710006044590201>" + " Bump gönderilirken bir hata oluştu!",
+        }).catch(() => {});
       }
     }
   }

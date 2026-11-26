@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Client, EmbedBuilder } = require("discord.js");
 const config = require("../config.json");
 
@@ -12,7 +11,7 @@ module.exports = {
     
     const yükleniyorEmbed = new EmbedBuilder()
       .setColor("#ffa500")
-      .setTitle(emoji.kbdOyun + " Ping Ölçülüyor...")
+      .setTitle("<a:simsek:1572348989007728743>" + " Ping Ölçülüyor...")
       .setDescription("Lütfen bekleyin, ping verileri hesaplanıyor.")
       .setThumbnail(client.user.displayAvatarURL())
       .setFooter({ text: `${config["bot-adi"]} Ping Sistemi` });
@@ -33,11 +32,11 @@ module.exports = {
 
     const pingEmbed = new EmbedBuilder()
       .setColor(renk)
-      .setTitle(emoji.kbdZil + ` ${config["bot-adi"]} Bot Ping`)
+      .setTitle("<a:ping:1572350168207073421>" + ` ${config["bot-adi"]} Bot Ping`)
       .setThumbnail(client.user.displayAvatarURL())
       .addFields(
-        { name: emoji.kbdZil + " Mesaj Gecikmesi", value: `\`${mesajGecikme}ms\``, inline: true },
-        { name: emoji.kbdZil + " API Gecikmesi", value: `\`${apiGecikme}ms\``, inline: true }
+        { name: "<a:simsek:1572348989007728743>" + " Mesaj Gecikmesi", value: `\`${mesajGecikme}ms\``, inline: true },
+        { name: "<a:ping:1572350168207073421>" + " API Gecikmesi", value: `\`${apiGecikme}ms\``, inline: true }
       )
       .setFooter({
         text: `Saat: ${new Date().toLocaleTimeString("tr-TR", {
@@ -46,6 +45,6 @@ module.exports = {
         })}`,
       });
 
-    await interaction.editReply({ embeds: [pingEmbed] });
+    await interaction.editReply({ embeds: [pingEmbed] }).catch(() => {});
   },
 };

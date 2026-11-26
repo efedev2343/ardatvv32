@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder, PermissionsBitField } = require("discord.js");
 const db = require("croxydb");
 
@@ -36,7 +35,7 @@ module.exports = {
   run: async (client, interaction) => {
     // Kullanıcı yetkisi kontrolü
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageRoles)) {
-      return interaction.reply({ content: emoji.carpi + "  | Bu komutu kullanabilmek için yeterli yetkiye sahip değilsiniz.", ephemeral: true });
+      return await interaction.reply({ content: "<:carpi:1573710006044590201>" + "  | Bu komutu kullanabilmek için yeterli yetkiye sahip değilsiniz.", ephemeral: true }).catch(() => {});
     }
 
     // Parametreleri alıyoruz
@@ -54,7 +53,7 @@ module.exports = {
     // Embed mesajı ile yanıt gönderiyoruz
     const embed = new EmbedBuilder()
       .setColor("Aqua")
-      .setTitle(emoji.tik + "  Uyarı Ayarları Güncellendi")
+      .setTitle("<a:onay_2:1572348789304332470>" + "  Uyarı Ayarları Güncellendi")
       .setDescription("Uyarı ayarları başarıyla güncellendi.")
       .addFields(
         { name: "Mute Rolü", value: `<@&${muteRole.id}>`, inline: true },
@@ -66,7 +65,7 @@ module.exports = {
       .setFooter({ text: `${interaction.guild.name}`, iconURL: interaction.guild.iconURL({ format: "png", dynamic: true, size: 2048 }) });
 
     // Sonuç mesajı
-    interaction.reply({ embeds: [embed] });
+    await interaction.reply({ embeds: [embed] }).catch(() => {});
 
     // Uyarı sistemini aktif ettiğimizi belirtiyoruz
     db.set(`warnayar_${interaction.guild.id}`, true);

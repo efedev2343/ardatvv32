@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { PermissionsBitField, EmbedBuilder } = require("discord.js");
 
 module.exports = {
@@ -25,17 +24,17 @@ module.exports = {
         // Helper function to safely reply or follow up
         const safeReply = async (options) => {
             if (interaction.replied || interaction.deferred) {
-                return interaction.followUp(options);
+                return await interaction.followUp(options).catch(() => {});
             }
-            return interaction.reply(options);
+            return await interaction.reply(options).catch(() => {});
         };
 
         // Helper function to safely edit or reply
         const safeEditReply = async (options) => {
             if (interaction.deferred || interaction.replied) {
-                return interaction.editReply(options);
+                return await interaction.editReply(options).catch(() => {});
             }
-            return interaction.reply(options);
+            return await interaction.reply(options).catch(() => {});
         };
 
         try {
@@ -43,8 +42,8 @@ module.exports = {
             if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageRoles)) {
                 const embed = new EmbedBuilder()
                     .setColor("#FF0000")
-                    .setTitle(emoji.carpi + " Yetki Hatası")
-                    .setDescription(emoji.carpi + " Bu komutu kullanmak için `Rolleri Yönet` iznine sahip olmalısınız!");
+                    .setTitle("<:carpi:1573710006044590201>" + " Yetki Hatası")
+                    .setDescription("<:carpi:1573710006044590201>" + " Bu komutu kullanmak için `Rolleri Yönet` iznine sahip olmalısınız!");
                 return await safeReply({ embeds: [embed], ephemeral: true });
             }
 
@@ -55,8 +54,8 @@ module.exports = {
             if (!role) {
                 const embed = new EmbedBuilder()
                     .setColor("#FF0000")
-                    .setTitle(emoji.carpi + " Hata")
-                    .setDescription(emoji.carpi + " Geçerli bir üye rolü seçmelisiniz.");
+                    .setTitle("<:carpi:1573710006044590201>" + " Hata")
+                    .setDescription("<:carpi:1573710006044590201>" + " Geçerli bir üye rolü seçmelisiniz.");
                 return await safeReply({ embeds: [embed], ephemeral: true });
             }
 
@@ -67,15 +66,15 @@ module.exports = {
             ) {
                 const embed = new EmbedBuilder()
                     .setColor("#FF0000")
-                    .setTitle(emoji.kbdWarn + " Rol Hatası")
+                    .setTitle("⚠️" + " Rol Hatası")
                     .setDescription(
-                        emoji.carpi + " Botun rolü verilen rollerden aşağıda, işlem yapılamaz. Lütfen botun rolünü yükseltin!"
+                        "<:carpi:1573710006044590201>" + " Botun rolü verilen rollerden aşağıda, işlem yapılamaz. Lütfen botun rolünü yükseltin!"
                     );
                 return await safeReply({ embeds: [embed], ephemeral: true });
             }
 
             // Defer the reply for long-running operations
-            await interaction.deferReply({ ephemeral: false });
+            await interaction.deferReply({ ephemeral: false }).catch(() => {});
 
             // Fetch members
             await interaction.guild.members.fetch();
@@ -97,20 +96,20 @@ module.exports = {
             if (totalToAdd === 0 && totalBotsAssigned === 0) {
                 const embed = new EmbedBuilder()
                     .setColor("#FFFF00")
-                    .setTitle(emoji.kbdNews + " Bilgi")
-                    .setDescription(emoji.carpi + " İşlem yapılacak üye veya bot bulunamadı.");
+                    .setTitle("📰" + " Bilgi")
+                    .setDescription("<:carpi:1573710006044590201>" + " İşlem yapılacak üye veya bot bulunamadı.");
                 return await safeEditReply({ embeds: [embed] });
             }
 
             // Initial progress message
             const initialEmbed = new EmbedBuilder()
                 .setColor("#0099FF")
-                .setTitle(emoji.kbdSaat + " İşlem Başlatıldı")
+                .setTitle("⏰" + " İşlem Başlatıldı")
                 .setDescription(`
-                    ${emoji.kbdSaat} Rol dağıtımı başladı...
+                    ⏰ Rol dağıtımı başladı...
                     **Tahmini İşlemler:**
-                    ${emoji.kbdUser} Üyelere eklenecek: ${totalToAdd}
-                    ${emoji.kbdBot} Botlara eklenecek: ${totalBotsAssigned}
+                    <:uye:1573466419541180436> Üyelere eklenecek: ${totalToAdd}
+                    <:bots:1572349347323183254> Botlara eklenecek: ${totalBotsAssigned}
                 `);
             await safeEditReply({ embeds: [initialEmbed] });
 
@@ -144,15 +143,15 @@ module.exports = {
             const completionTime = ((Date.now() - startTime) / 1000).toFixed(2);
             const completionEmbed = new EmbedBuilder()
                 .setColor("#00FF00")
-                .setTitle(emoji.tik + " İşlem Başarıyla Tamamlandı")
+                .setTitle("<a:onay_2:1572348789304332470>" + " İşlem Başarıyla Tamamlandı")
                 .setDescription(`
-                    ${emoji.tik} Rol dağıtım işlemi tamamlandı!
+                    <a:onay_2:1572348789304332470> Rol dağıtım işlemi tamamlandı!
                     **İşlem Detayları:**
                 `)
                 .addFields(
-                    { name: emoji.kbdUser + " Üyelere Rol Verildi", value: `${totalToAdd} kişi`, inline: true },
-                    { name: emoji.kbdBot + " Botlara Rol Verildi", value: `${totalBotsAssigned} bot`, inline: true },
-                    { name: emoji.kbdSaat + " İşlem Süresi", value: `${completionTime} saniye`, inline: true },
+                    { name: "<:uye:1573466419541180436>" + " Üyelere Rol Verildi", value: `${totalToAdd} kişi`, inline: true },
+                    { name: "<:bots:1572349347323183254>" + " Botlara Rol Verildi", value: `${totalBotsAssigned} bot`, inline: true },
+                    { name: "⏰" + " İşlem Süresi", value: `${completionTime} saniye`, inline: true },
                     { name: "Üye Rolü", value: `${role}`, inline: true },
                     { name: "Bot Rolü", value: botRole ? `${botRole}` : "Belirtilmedi", inline: true }
                 )
@@ -160,16 +159,15 @@ module.exports = {
                     text: `${interaction.guild.name} • ${new Date().toLocaleString()}`,
                     iconURL: interaction.guild.iconURL(),
                 })
-                .setThumbnail("https://cdn.discordapp.com/emojis/1221172106637611169.gif");
 
-            await interaction.followUp({ embeds: [completionEmbed] });
+            await interaction.followUp({ embeds: [completionEmbed] }).catch(() => {});
 
         } catch (error) {
             console.error("Hata oluştu:", error);
             const errorEmbed = new EmbedBuilder()
                 .setColor("#FF0000")
-                .setTitle(emoji.carpi + " Kritik Hata")
-                .setDescription(emoji.carpi + " Rol dağıtım işlemi sırasında beklenmedik bir hata oluştu!")
+                .setTitle("<:carpi:1573710006044590201>" + " Kritik Hata")
+                .setDescription("<:carpi:1573710006044590201>" + " Rol dağıtım işlemi sırasında beklenmedik bir hata oluştu!")
                 .addFields({
                     name: "Hata Detayı",
                     value: `\`\`\`${error.message.substring(0, 1000)}\`\`\``,

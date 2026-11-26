@@ -1,6 +1,5 @@
 const { Client, EmbedBuilder, PermissionsBitField } = require("discord.js");
 const db = require("croxydb");
-const emoji = require("../emoji.js");
 
 module.exports = {
   name: "capslock-engel",
@@ -21,7 +20,7 @@ module.exports = {
 
   run: async (client, interaction) => {
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageRoles)) {
-      return interaction.reply({ content: `${emoji.carpi}  | Rolleri Yönet Yetkin Yok!`, ephemeral: true });
+      return await interaction.reply({ content: `<:carpi:1573710006044590201>  | Rolleri Yönet Yetkin Yok!`, ephemeral: true }).catch(() => {});
     }
 
     const seçenek = interaction.options.getString("seçenek");
@@ -31,38 +30,37 @@ module.exports = {
       if (capslockSystem) {
         const capslockSystemDate = db.fetch(`capslockSystemDate_${interaction.guild.id}`);
         if (capslockSystemDate) {
-          return interaction.reply({
+          return await interaction.reply({
             embeds: [
-              new EmbedBuilder().setDescription(`${emoji.carpi}  | Bu sistem <t:${parseInt(capslockSystemDate / 1000)}:R> önce açılmış!`)
+              new EmbedBuilder().setDescription(`<:carpi:1573710006044590201>  | Bu sistem <t:${parseInt(capslockSystemDate / 1000)}:R> önce açılmış!`)
             ]
-          });
+          }).catch(() => {});
         }
       }
       db.set(`capslockengel_${interaction.guild.id}`, true);
       db.set(`capslockSystemDate_${interaction.guild.id}`, Date.now());
-      return interaction.reply({
+      return await interaction.reply({
         embeds: [
           new EmbedBuilder()
             .setColor("Random")
-            .setDescription(emoji.tik + "  | Başarılı bir şekilde sistem açıldı!")
-            .setImage("https://i.hizliresim.com/gkrz199.gif")
+            .setDescription("<a:onay_2:1572348789304332470>" + "  | Başarılı bir şekilde sistem açıldı!")
         ]
-      });
+      }).catch(() => {});
     }
 
     if (seçenek === "kapat") {
       if (!capslockSystem) {
-        return interaction.reply({ content: emoji.carpi + "  | Bu sistem zaten kapalı!", ephemeral: true });
+        return await interaction.reply({ content: "<:carpi:1573710006044590201>" + "  | Bu sistem zaten kapalı!", ephemeral: true }).catch(() => {});
       }
       db.delete(`capslockengel_${interaction.guild.id}`);
       db.delete(`capslockSystemDate_${interaction.guild.id}`);
-      return interaction.reply({
+      return await interaction.reply({
         embeds: [
           new EmbedBuilder()
             .setColor("Random")
-            .setDescription(emoji.tik + "  | Başarılı bir şekilde sistem kapatıldı!")
+            .setDescription("<a:onay_2:1572348789304332470>" + "  | Başarılı bir şekilde sistem kapatıldı!")
         ]
-      });
+      }).catch(() => {});
     }
   }
 };

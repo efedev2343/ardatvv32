@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder, ButtonBuilder, ActionRowBuilder, ButtonStyle } = require("discord.js");
 const config = require("../config.json");
 const guvenliURL = (v) => (typeof v === "string" && /^https?:\/\/[^\s]+$/i.test(v.trim()) ? v.trim() : null);
@@ -11,7 +10,7 @@ module.exports = {
 
   run: async (client, interaction) => {
     try {
-      await interaction.deferReply();
+      await interaction.deferReply().catch(() => {});
 
       // bot-id boşsa botun kendi ID'sini kullan (geçersiz davet linki olmasın)
       const botId = String(config["bot-id"] || client.user.id || "").trim();
@@ -19,8 +18,9 @@ module.exports = {
       const botDavetURL = guvenliURL(config["bot-davet"]) ||
         `https://discord.com/oauth2/authorize?client_id=${encodeURIComponent(botId)}&permissions=8&integration_type=0&scope=bot%20applications.commands`;
       const destekURL = guvenliURL(config["desteksunucu"]);
-      const bannerURL = guvenliURL(config["bot-banner"]) ||
-        "https://cdn.discordapp.com/embed/avatars/0.png";
+      // Banner ayarlı değilse botun kendi profil fotoğrafını kullan
+      const botAvatarURL = client.user.displayAvatarURL({ dynamic: true, size: 1024 });
+      const bannerURL = guvenliURL(config["bot-banner"]) || botAvatarURL;
 
       // Butonları tek tek oluştur; biri çökerse diğerleri yine eklenir
       const buttonLar = [];
@@ -39,19 +39,19 @@ module.exports = {
         }
       };
 
-      linkEkle(`${botAdi.toLocaleUpperCase("tr-TR")} BOTU DAVET`, botDavetURL, emoji.kbdDavet);
-      linkEkle("Yardım Al!", destekURL, emoji.kbdCalisma);
+      linkEkle(`${botAdi.toLocaleUpperCase("tr-TR")} BOTU DAVET`, botDavetURL, "<:davet:1573706216570490912>");
+      linkEkle("Yardım Al!", destekURL, "<:dev:1572351739561119744>");
 
       const row = new ActionRowBuilder().addComponents(buttonLar);
 
       const embed = new EmbedBuilder()
-        .setAuthor({ name: `Merhaba! Ben ${botAdi}!`, iconURL: client.user.displayAvatarURL() })
-        .setTitle(emoji.kbdOyun + " Yeni Bir Başlangıç İçin Hazır Mısın?")
+        .setAuthor({ name: `Merhaba! Ben ${botAdi}!`, iconURL: botAvatarURL })
+        .setTitle("<:paylas:1572351912571830384>" + " Yeni Bir Başlangıç İçin Hazır Mısın?")
         .setDescription(
           "Hadi botumu sunucuna ekleyerek herkesin hayatını kolaylaştır! " +
           "Ayrıca, **destek sunucuma** katılarak her zaman yardımcı olabileceğim!\n\n" +
-          "**" + emoji.kbdDiscordLink + " Botu davet et:** 'Başla' butonuna tıklayarak hemen!\n" +
-          "**" + emoji.kbdTac + " Yardım Al:** Sıkıntı yaşarsan, **Destek Sunucumuzu** ziyaret et."
+          "**" + "<:link:1573709734693961859>" + " Botu davet et:** 'Başla' butonuna tıklayarak hemen!\n" +
+          "**" + "<:tac:1573708100500721726>" + " Yardım Al:** Sıkıntı yaşarsan, **Destek Sunucumuzu** ziyaret et."
         )
         .setImage(bannerURL)
         .setColor("#F1C40F")
@@ -61,7 +61,7 @@ module.exports = {
           iconURL: interaction.user.displayAvatarURL()
         });
 
-      await interaction.editReply({ embeds: [embed], components: [row] });
+      await interaction.editReply({ embeds: [embed], components: [row] }).catch(() => {});
     } catch (err) {
       console.error("Davet komutunda hata:", err);
       const detay = String(err?.message || err).slice(0, 180);

@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Client, EmbedBuilder, PermissionsBitField } = require("discord.js");
 
 module.exports = {
@@ -9,15 +8,15 @@ module.exports = {
   run: async (client, interaction) => {
     // "Sunucuyu Yönet" yetkisi kontrolü
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
-      return interaction.reply({
+      return await interaction.reply({
         content: "Bu komutu kullanmak için **Sunucuyu Yönet** yetkisine sahip olmalısınız.",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
     const embed = new EmbedBuilder()
       .setColor("#3498db")
-      .setTitle(emoji.kbdNews + " Sunucu Kuralları")
+      .setTitle("📰" + " Sunucu Kuralları")
       .setDescription(`
 **1. Saygılı Olun:** Tüm üyeler birbirine saygı göstermeli ve hoşgörülü olmalıdır.  
 **2. Hakaret Yasaktır:** Hakaret etmek veya küfürlü dil kullanmak yasaktır.  
@@ -29,6 +28,6 @@ module.exports = {
       `)
       .setFooter({ text: "Kurallar, sunucu sağlığı için önemlidir." });
 
-    interaction.reply({ embeds: [embed], ephemeral: false });
+    await interaction.reply({ embeds: [embed], ephemeral: false }).catch(() => {});
   },
 };

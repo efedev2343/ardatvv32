@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { SlashCommandBuilder, EmbedBuilder, AttachmentBuilder, ActivityType } = require('discord.js');
 const { createCanvas, loadImage } = require('canvas');
 
@@ -24,19 +23,19 @@ module.exports = {
   async run(client, interaction) {
     const isEphemeral = interaction.options.getBoolean('ephemeral') || false;
 
-    await interaction.deferReply({ flags: isEphemeral ? 64 : 0 });
+    await interaction.deferReply({ flags: isEphemeral ? 64 : 0 }).catch(() => {});
 
     const member = interaction.options.getMember('üye');
     const backgroundUrl = 'https://i.imgur.com/E0Eej6R.jpeg';
 
     if (!member || !member.presence || !member.presence.activities) {
-      return interaction.followUp({
+      return await interaction.followUp({
         embeds: [
           new EmbedBuilder()
             .setColor('#FF0000')
             .setDescription('> **Bu kullanıcı Spotify üzerinden şarkı dinlemiyor!**'),
         ],
-      });
+      }).catch(() => {});
     }
 
     const spotifyActivity = member.presence.activities.find(
@@ -44,13 +43,13 @@ module.exports = {
     );
 
     if (!spotifyActivity || !spotifyActivity.assets || !spotifyActivity.assets.largeImage) {
-      return interaction.followUp({
+      return await interaction.followUp({
         embeds: [
           new EmbedBuilder()
             .setColor('#FF0000')
             .setDescription('> **Bu kullanıcı Spotify üzerinden şarkı dinlemiyor!**'),
         ],
-      });
+      }).catch(() => {});
     }
 
     try {
@@ -88,15 +87,15 @@ module.exports = {
       ctx.textAlign = 'center';
 
       // Şarkı ismi
-      ctx.fillText(`${emoji.kbdOyun} Şarkı: ${songTitle}`, canvas.width / 2, 500);
+      ctx.fillText(`🎵 Şarkı: ${songTitle}`, canvas.width / 2, 500);
 
       // Sanatçı ismi
       ctx.fillStyle = '#1DB954'; // Spotify yeşili
-      ctx.fillText(`${emoji.kbdOyun} Sanatçı: ${artistName}`, canvas.width / 2, 570);
+      ctx.fillText(`🎤 Sanatçı: ${artistName}`, canvas.width / 2, 570);
 
       // Albüm ismi
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(`${emoji.kbdNews} Albüm: ${albumName}`, canvas.width / 2, 640);
+      ctx.fillText(`📰 Albüm: ${albumName}`, canvas.width / 2, 640);
 
       // İlerleme çubuğu
       const progressBarWidth = 800;
@@ -130,16 +129,16 @@ module.exports = {
       // Görseli Discord için dosya haline getir
       const attachment = new AttachmentBuilder(canvas.toBuffer(), { name: `spotify-${member.id}.png` });
 
-      return interaction.followUp({ files: [attachment] });
+      return await interaction.followUp({ files: [attachment] }).catch(() => {});
     } catch (error) {
       console.error('Hata:', error);
-      return interaction.followUp({
+      return await interaction.followUp({
         embeds: [
           new EmbedBuilder()
             .setColor('#FF0000')
             .setDescription('> **Spotify bilgileri oluşturulurken bir hata oluştu.**'),
         ],
-      });
+      }).catch(() => {});
     }
   },
 };

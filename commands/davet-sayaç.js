@@ -39,7 +39,7 @@ module.exports = {
 
   run: async (client, interaction) => {
     try {
-      await interaction.deferReply();
+      await interaction.deferReply().catch(() => {});
       
       const type = interaction.options.getString("tip");
       const target = interaction.options.getUser("kullanıcı") || interaction.user;
@@ -52,7 +52,7 @@ module.exports = {
           return await interaction.editReply({
             content: "Belirtilen kullanıcı sunucuda bulunamıyor.",
             flags: MessageFlags.Ephemeral
-          });
+          }).catch(() => {});
         }
 
         const invites = await interaction.guild.invites.fetch().catch(() => null);
@@ -60,7 +60,7 @@ module.exports = {
           return await interaction.editReply({
             content: "Davet bilgileri alınırken bir hata oluştu.",
             flags: MessageFlags.Ephemeral
-          });
+          }).catch(() => {});
         }
 
         const userInvites = invites.filter(invite => invite.inviter?.id === target.id);
@@ -120,7 +120,7 @@ module.exports = {
             iconURL: interaction.user.displayAvatarURL({ dynamic: true }),
           });
 
-        await interaction.editReply({ embeds: [embed] });
+        await interaction.editReply({ embeds: [embed] }).catch(() => {});
 
       } else if (type === "top") {
         // Toplu davet sıralaması
@@ -129,7 +129,7 @@ module.exports = {
           return await interaction.editReply({
             content: "Davet bilgileri alınırken bir hata oluştu.",
             flags: MessageFlags.Ephemeral
-          });
+          }).catch(() => {});
         }
 
         // Tüm davet verenleri ve sayılarını topla
@@ -156,7 +156,7 @@ module.exports = {
           return await interaction.editReply({
             content: "Hiç davet verisi bulunamadı.",
             flags: MessageFlags.Ephemeral
-          });
+          }).catch(() => {});
         }
 
         const embed = new EmbedBuilder()
@@ -177,7 +177,7 @@ module.exports = {
           text: `Toplam ${invites.size} davet linki tespit edildi`,
         });
 
-        await interaction.editReply({ embeds: [embed] });
+        await interaction.editReply({ embeds: [embed] }).catch(() => {});
       }
 
     } catch (error) {
@@ -185,7 +185,7 @@ module.exports = {
       await interaction.editReply({
         content: "Bir hata oluştu. Lütfen daha sonra tekrar deneyin.",
         flags: MessageFlags.Ephemeral
-      });
+      }).catch(() => {});
     }
   },
 };

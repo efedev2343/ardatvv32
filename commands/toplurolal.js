@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { PermissionsBitField, EmbedBuilder } = require("discord.js");
 
 module.exports = {
@@ -16,20 +15,20 @@ module.exports = {
     run: async (client, interaction) => {
         // Gerekli izinleri kontrol edin
         if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageRoles)) {
-            return interaction.reply({
-                content: emoji.carpi + "  | Bu komutu kullanmak için `Rolleri Yönet` iznine sahip olmalısınız!",
+            return await interaction.reply({
+                content: "<:carpi:1573710006044590201>" + "  | Bu komutu kullanmak için `Rolleri Yönet` iznine sahip olmalısınız!",
                 ephemeral: true
-            });
+            }).catch(() => {});
         }
 
         const role = interaction.options.getRole("rol");
 
         // Rol geçerli mi?
         if (!role) {
-            return interaction.reply({
-                content: emoji.carpi + "  | Geçerli bir rol seçmelisiniz.",
+            return await interaction.reply({
+                content: "<:carpi:1573710006044590201>" + "  | Geçerli bir rol seçmelisiniz.",
                 ephemeral: true
-            });
+            }).catch(() => {});
         }
 
         try {
@@ -39,16 +38,16 @@ module.exports = {
             const totalMembers = members.size;
 
             if (totalMembers === 0) {
-                return interaction.reply({
-                    content: emoji.carpi + "  | Alınacak rolü olan hiçbir üye yok.",
+                return await interaction.reply({
+                    content: "<:carpi:1573710006044590201>" + "  | Alınacak rolü olan hiçbir üye yok.",
                     ephemeral: true
-                });
+                }).catch(() => {});
             }
 
             let removedRoles = 0;
             let startTime = Date.now();
 
-            interaction.reply({ content: `${emoji.kbdSaat} | Rol alım işlemi başlatıldı. Toplam üye: ${totalMembers}`, ephemeral: true });
+            await interaction.reply({ content: `⏰ | Rol alım işlemi başlatıldı. Toplam üye: ${totalMembers}`, ephemeral: true }).catch(() => {});
 
             for (const member of members.values()) {
                 await member.roles.remove(role).catch(error => console.error(`Couldn't remove role from ${member.user.tag}:`, error));
@@ -89,14 +88,14 @@ Tahmini Kalan Süre: ${formatTime((elapsed / removedRoles) * remainingMembers)}
                 }
             }
 
-            interaction.channel.send({ content: `✅  | Rol alma işlemi başarıyla tamamlandı. Toplam: ${removedRoles}` });
+            interaction.channel.send({ content: `<a:onay_2:1572348789304332470>  | Rol alma işlemi başarıyla tamamlandı. Toplam: ${removedRoles}` });
 
         } catch (error) {
             console.error("Error fetching members:", error);
-            return interaction.reply({
-                content: emoji.carpi + "  | Üyeler getirilirken bir hata oluştu. Lütfen tekrar deneyin.",
+            return await interaction.reply({
+                content: "<:carpi:1573710006044590201>" + "  | Üyeler getirilirken bir hata oluştu. Lütfen tekrar deneyin.",
                 ephemeral: true
-            });
+            }).catch(() => {});
         }
     }
 };

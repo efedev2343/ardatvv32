@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Client, EmbedBuilder, PermissionsBitField } = require("discord.js");
 const db = require("croxydb");
 
@@ -28,7 +27,7 @@ module.exports = {
   run: async (client, interaction) => {
     const { user, guild, options } = interaction;
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageRoles)) {
-      return interaction.reply({ content: emoji.carpi + "  | Rolleri Yönet Yetkin Yok!", ephemeral: true });
+      return await interaction.reply({ content: "<:carpi:1573710006044590201>" + "  | Rolleri Yönet Yetkin Yok!", ephemeral: true }).catch(() => {});
     }
 
     const kufurEngelSystemTrue = options.getString("seçenek");
@@ -39,9 +38,9 @@ module.exports = {
       case "ac": {
         if (kufurEngelSystem && kufurengelDate) {
           const date = new EmbedBuilder()
-            .setDescription(`${emoji.carpi}  | Bu sistem <t:${parseInt(kufurengelDate.date / 1000)}:R> önce açılmış!`);
+            .setDescription(`<:carpi:1573710006044590201>  | Bu sistem <t:${parseInt(kufurengelDate.date / 1000)}:R> önce açılmış!`);
 
-          return interaction.reply({ embeds: [date] });
+          return await interaction.reply({ embeds: [date] }).catch(() => {});
         }
 
         db.set(`kufurengel_${interaction.guild.id}`, true);
@@ -49,20 +48,19 @@ module.exports = {
 
         const embed = new EmbedBuilder()
           .setColor("Green")
-          .setDescription(emoji.tik + "  | Küfür engel sistemi başarıyla açıldı!")
+          .setDescription("<a:onay_2:1572348789304332470>" + "  | Küfür engel sistemi başarıyla açıldı!")
           .addFields(
             { name: "Açan Kullanıcı", value: user.tag, inline: true },
             { name: "Sunucu", value: guild.name, inline: true },
             { name: "Açılma Zamanı", value: `<t:${Math.floor(Date.now() / 1000)}:F>`, inline: true }
           )
-          .setImage("https://i.hizliresim.com/4142ql1.gif");
 
-        return interaction.reply({ embeds: [embed] });
+        return await interaction.reply({ embeds: [embed] }).catch(() => {});
       }
 
       case "kapat": {
         if (!kufurEngelSystem) {
-          return interaction.reply({ content: emoji.carpi + "  | Küfür engel sistemi zaten kapalı." });
+          return await interaction.reply({ content: "<:carpi:1573710006044590201>" + "  | Küfür engel sistemi zaten kapalı." }).catch(() => {});
         }
 
         db.delete(`kufurengel_${interaction.guild.id}`);
@@ -70,15 +68,14 @@ module.exports = {
 
         const embed = new EmbedBuilder()
           .setColor("Red")
-          .setDescription(emoji.tik + "  | Küfür engel sistemi başarıyla kapatıldı!")
+          .setDescription("<a:onay_2:1572348789304332470>" + "  | Küfür engel sistemi başarıyla kapatıldı!")
           .addFields(
             { name: "Kapatan Kullanıcı", value: user.tag, inline: true },
             { name: "Sunucu", value: guild.name, inline: true },
             { name: "Kapatılma Zamanı", value: `<t:${Math.floor(Date.now() / 1000)}:F>`, inline: true }
           )
-          .setImage("https://i.hizliresim.com/4142ql1.gif");
 
-        return interaction.reply({ embeds: [embed] });
+        return await interaction.reply({ embeds: [embed] }).catch(() => {});
       }
     }
   }

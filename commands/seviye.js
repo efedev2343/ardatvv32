@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder, PermissionsBitField, ActionRowBuilder, ButtonBuilder, ButtonStyle, UserSelectMenuBuilder } = require("discord.js");
 const db = require("croxydb");
 const config = require("../config.json");
@@ -69,22 +68,22 @@ module.exports = {
             .setThumbnail(targetUser.displayAvatarURL({ dynamic: true }))
             .addFields(
                 {
-                    name: emoji.kbdNews + " Seviye",
+                    name: "📰" + " Seviye",
                     value: `\`${currentLevel}\``,
                     inline: true,
                 },
                 {
-                    name: emoji.kbdTac + " XP",
+                    name: "<:tac:1573708100500721726>" + " XP",
                     value: `\`${currentXp.toLocaleString()}\` / \`${neededXp.toLocaleString()}\``,
                     inline: true,
                 },
                 {
-                    name: emoji.kbdTac + " Sıralama",
+                    name: "<:tac:1573708100500721726>" + " Sıralama",
                     value: `#${rank}`,
                     inline: true,
                 },
                 {
-                    name: emoji.kbdNews + " İlerleme",
+                    name: "📰" + " İlerleme",
                     value: `\`${progress}%\`\n${progressBar}`,
                     inline: false,
                 },
@@ -95,6 +94,6 @@ module.exports = {
             })
             .setTimestamp();
 
-        await interaction.reply({ embeds: [embed] });
+        await interaction.reply({ embeds: [embed] }).catch(() => {});
     },
 };

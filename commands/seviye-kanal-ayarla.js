@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder, PermissionsBitField } = require("discord.js");
 const db = require("croxydb");
 const config = require("../config.json");
@@ -19,10 +18,10 @@ module.exports = {
 
     run: async (client, interaction) => {
         if (!interaction.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
-            return interaction.reply({
-                content: emoji.carpi + " | Bu komutu kullanmak için **Yönetici** yetkisine sahip olmalısınız!",
+            return await interaction.reply({
+                content: "<:carpi:1573710006044590201>" + " | Bu komutu kullanmak için **Yönetici** yetkisine sahip olmalısınız!",
                 ephemeral: true,
-            });
+            }).catch(() => {});
         }
 
         const kanal = interaction.options.getChannel("kanal");
@@ -30,11 +29,11 @@ module.exports = {
 
         const embed = new EmbedBuilder()
             .setColor(config.successColor || "#57F287")
-            .setTitle(emoji.tik + " | Seviye Kanalı Ayarlandı")
+            .setTitle("<a:onay_2:1572348789304332470>" + " | Seviye Kanalı Ayarlandı")
             .setDescription(`Seviye atıldığında mesajlar ${kanal} kanalına gönderilecek!`)
             .setFooter({ text: config.footer || "Seviye Sistemi" })
             .setTimestamp();
 
-        await interaction.reply({ embeds: [embed] });
+        await interaction.reply({ embeds: [embed] }).catch(() => {});
     },
 };

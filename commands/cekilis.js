@@ -1,6 +1,5 @@
 const { EmbedBuilder, PermissionsBitField, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const db = require("croxydb");
-const emoji = require("../emoji.js");
 
 // Çekiliş süresi seçenekleri (Türkçe)
 const durationOptions = {
@@ -60,10 +59,10 @@ module.exports = {
         if (
             !interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)
         ) {
-            return interaction.reply({
-                content: `${emoji.carpi} | Bu komutu kullanmak için **Sunucuyu Yönet** yetkisine sahip olmalısınız!`,
+            return await interaction.reply({
+                content: `<:carpi:1573710006044590201> | Bu komutu kullanmak için **Sunucuyu Yönet** yetkisine sahip olmalısınız!`,
                 ephemeral: true,
-            });
+            }).catch(() => {});
         }
 
         const ödül = interaction.options.getString("ödül");
@@ -72,17 +71,17 @@ module.exports = {
 
         const süreMs = durationOptions[süreKey];
         if (!süreMs) {
-            return interaction.reply({
-                content: `${emoji.carpi} | Geçersiz süre seçimi!`,
+            return await interaction.reply({
+                content: `<:carpi:1573710006044590201> | Geçersiz süre seçimi!`,
                 ephemeral: true,
-            });
+            }).catch(() => {});
         }
 
         const bitişZamanı = Date.now() + süreMs;
         const bitişZamanıFormat = `<t:${Math.floor(bitişZamanı / 1000)}:R>`;
 
         const embed = new EmbedBuilder()
-            .setTitle(`${emoji.kbdOyun} Yeni Çekiliş!`)
+            .setTitle(`<:oyun:1573710158490767503> Yeni Çekiliş!`)
             .setDescription(
                 `
                 **Ödül:** ${ödül}
@@ -107,7 +106,7 @@ module.exports = {
                 .setCustomId("cekilis_katil")
                 .setLabel("Katıl")
                 .setStyle(ButtonStyle.Success)
-                .setEmoji(emoji.oyun)
+                .setEmoji("<:oyun:1573710158490767503>")
         );
 
         const msg = await interaction.reply({
@@ -144,10 +143,10 @@ module.exports = {
             if (!cekilisData) return;
 
             if (cekilisData.katılımcılar.includes(i.user.id)) {
-                return i.reply({
-                    content: `${emoji.carpi} | Zaten bu çekilişe katıldın!`,
+                return await i.reply({
+                    content: `<:carpi:1573710006044590201> | Zaten bu çekilişe katıldın!`,
                     ephemeral: true,
-                });
+                }).catch(() => {});
             }
 
             cekilisData.katılımcılar.push(i.user.id);
@@ -163,7 +162,7 @@ module.exports = {
                 Çekilişe katılmak için aşağıdaki **Katıl** butonuna tıkla!
             `);
 
-            await i.update({ embeds: [newEmbed] });
+            await i.update({ embeds: [newEmbed] }).catch(() => {});
         });
 
         collector.on("end", () => {
@@ -223,7 +222,7 @@ async function finishCekilis(client, msgId) {
     }
 
     const resultEmbed = new EmbedBuilder()
-        .setTitle(`${emoji.kbdOyun} Çekiliş Sona Erdi!`)
+        .setTitle(`<:oyun:1573710158490767503> Çekiliş Sona Erdi!`)
         .setDescription(
             `
             **Ödül:** ${cekilisData.ödül}
@@ -245,7 +244,7 @@ async function finishCekilis(client, msgId) {
             .setCustomId("cekilis_katil")
             .setLabel("Katıl ")
             .setStyle(ButtonStyle.Success)
-            .setEmoji(emoji.oyun)
+            .setEmoji("<:oyun:1573710158490767503>")
             .setDisabled(true)
     );
 
@@ -253,7 +252,7 @@ async function finishCekilis(client, msgId) {
 
     if (kazananlar.length > 0) {
         await kanal.send({
-            content: `${emoji.kbdOyun} **${cekilisData.ödül}** çekilişinin kazananları: ${kazananlar
+            content: `<:oyun:1573710158490767503> **${cekilisData.ödül}** çekilişinin kazananları: ${kazananlar
                 .map((id) => `<@${id}>`)
                 .join(", ")}! Tebrikler!`,
             embeds: [resultEmbed],

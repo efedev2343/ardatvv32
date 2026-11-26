@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Client, EmbedBuilder, PermissionsBitField, ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const db = require("croxydb");
 const config = require("../config.json");
@@ -18,7 +17,7 @@ module.exports = {
 
   run: async (client, interaction) => {
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageRoles)) {
-      return interaction.reply({ content: emoji.carpi + " | Rolleri Yönet Yetkin Yok!", ephemeral: true });
+      return interaction.reply({ content: "<:carpi:1573710006044590201>" + " | Rolleri Yönet Yetkin Yok!", ephemeral: true }).catch(() => {});
     }
 
     const roller = interaction.options.getString('roller').split(' ');
@@ -31,9 +30,9 @@ module.exports = {
 
     if (invalidRoles.length > 0) {
       return interaction.reply({ 
-        content: `${emoji.carpi} | Bot, şu rolleri vermek için yeterli yetkiye sahip değil: ${invalidRoles.join(', ')}. Lütfen bot rolünü bu rollerden daha yükseğe taşıyın.`, 
+        content: `<:carpi:1573710006044590201> | Bot, şu rolleri vermek için yeterli yetkiye sahip değil: ${invalidRoles.join(', ')}. Lütfen bot rolünü bu rollerden daha yükseğe taşıyın.`, 
         ephemeral: true 
-      });
+      }).catch(() => {});
     }
 
     const modal = new ModalBuilder()
@@ -49,7 +48,7 @@ module.exports = {
     const actionRow = new ActionRowBuilder().addComponents(embedInput);
     modal.addComponents(actionRow);
 
-    await interaction.showModal(modal);
+    interaction.showModal(modal).catch(() => {});
 
     const filter = (modalInteraction) => modalInteraction.customId === 'embedModal' && modalInteraction.user.id === interaction.user.id;
     interaction.awaitModalSubmit({ filter, time: 60000 })
@@ -105,7 +104,7 @@ module.exports = {
       })
       .catch(err => {
         console.error('Modal gönderimi zaman aşımına uğradı veya başarısız oldu:', err);
-        interaction.followUp({ content: emoji.carpi + " | Mesaj yazma işlemi sırasında bir hata oluştu veya işlem zaman aşımına uğradı.", ephemeral: true });
+        interaction.followUp({ content: "<:carpi:1573710006044590201>" + " | Mesaj yazma işlemi sırasında bir hata oluştu veya işlem zaman aşımına uğradı.", ephemeral: true }).catch(() => {});
       });
   }
 };
@@ -123,20 +122,20 @@ client.on('interactionCreate', async buttonInteraction => {
     const botRole = buttonInteraction.guild.members.me.roles.highest;
 
     if (rol.position >= botRole.position) {
-      return buttonInteraction.reply({ content: `${emoji.carpi} | Bot, ${rol.name} rolünü vermek veya almak için yeterli yetkiye sahip değil.`, ephemeral: true });
+      return buttonInteraction.reply({ content: `<:carpi:1573710006044590201> | Bot, ${rol.name} rolünü vermek veya almak için yeterli yetkiye sahip değil.`, ephemeral: true });
     }
 
     try {
       if (member.roles.cache.has(rolID)) {
         await member.roles.remove(rolID);
-        await buttonInteraction.reply({ content: `${emoji.carpi} | ${rol.name} rolü kaldırıldı!`, ephemeral: true });
+        await buttonInteraction.reply({ content: `<:carpi:1573710006044590201> | ${rol.name} rolü kaldırıldı!`, ephemeral: true });
       } else {
         await member.roles.add(rolID);
-        await buttonInteraction.reply({ content: `${emoji.tik} | ${rol.name} rolü verildi!`, ephemeral: true });
+        await buttonInteraction.reply({ content: `<a:onay_2:1572348789304332470> | ${rol.name} rolü verildi!`, ephemeral: true });
       }
     } catch (error) {
       console.error('Rol verme/alma işlemi sırasında hata:', error);
-      await buttonInteraction.reply({ content: `${emoji.carpi} | Rol işlemi sırasında bir hata oluştu.`, ephemeral: true });
+      await buttonInteraction.reply({ content: `<:carpi:1573710006044590201> | Rol işlemi sırasında bir hata oluştu.`, ephemeral: true });
     }
   }
 });

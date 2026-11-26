@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const {
   EmbedBuilder,
   ApplicationCommandType,
@@ -43,13 +42,13 @@ module.exports = {
 
   run: async (client, interaction) => {
     if (!interaction.inGuild()) {
-      return interaction.reply({
+      return await interaction.reply({
         content: "Bu komut sadece sunucularda kullanılabilir!",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
-    await interaction.deferReply();
+    await interaction.deferReply().catch(() => {});
 
     try {
       const user = interaction.options.getUser("kullanıcı");
@@ -59,48 +58,48 @@ module.exports = {
       const member = await interaction.guild.members.fetch(user.id).catch(() => null);
       
       if (!member) {
-        return interaction.editReply({
-          content: emoji.kbdWarn + " Bu kullanıcı sunucuda bulunamadı!",
+        return await interaction.editReply({
+          content: "⚠️" + " Bu kullanıcı sunucuda bulunamadı!",
           ephemeral: true,
-        });
+        }).catch(() => {});
       }
 
       if (member.id === interaction.user.id) {
-        return interaction.editReply({
-          content: emoji.kbdWarn + " Kendinizi susturamazsınız!",
+        return await interaction.editReply({
+          content: "⚠️" + " Kendinizi susturamazsınız!",
           ephemeral: true,
-        });
+        }).catch(() => {});
       }
 
       if (member.id === client.user.id) {
-        return interaction.editReply({
-          content: emoji.kbdWarn + " Beni susturamazsınız!",
+        return await interaction.editReply({
+          content: "⚠️" + " Beni susturamazsınız!",
           ephemeral: true,
-        });
+        }).catch(() => {});
       }
 
       if (member.id === interaction.guild.ownerId) {
-        return interaction.editReply({
-          content: emoji.kbdWarn + " Sunucu sahibini susturamazsınız!",
+        return await interaction.editReply({
+          content: "⚠️" + " Sunucu sahibini susturamazsınız!",
           ephemeral: true,
-        });
+        }).catch(() => {});
       }
 
       if (!member.moderatable) {
-        return interaction.editReply({
-          content: emoji.kbdWarn + " Bu kullanıcıyı susturamam! Ya yetkim yok ya da kullanıcı benden daha yüksek bir role sahip.",
+        return await interaction.editReply({
+          content: "⚠️" + " Bu kullanıcıyı susturamam! Ya yetkim yok ya da kullanıcı benden daha yüksek bir role sahip.",
           ephemeral: true,
-        });
+        }).catch(() => {});
       }
 
       if (
         member.roles.highest.position >= interaction.member.roles.highest.position &&
         interaction.user.id !== interaction.guild.ownerId
       ) {
-        return interaction.editReply({
-          content: emoji.kbdWarn + " Bu kullanıcıyı susturamazsınız çünkü sizinle aynı veya daha yüksek bir role sahip!",
+        return await interaction.editReply({
+          content: "⚠️" + " Bu kullanıcıyı susturamazsınız çünkü sizinle aynı veya daha yüksek bir role sahip!",
           ephemeral: true,
-        });
+        }).catch(() => {});
       }
 
       await member.timeout(duration, `${interaction.user.tag} tarafından: ${reason}`);
@@ -119,33 +118,33 @@ module.exports = {
       // Düzeltme: client.config.embedColor yerine sabit bir renk kodu kullanıyoruz
       const embed = new EmbedBuilder()
         .setColor(0xFF0000) // Kırmızı renk (isteğe göre değiştirebilirsiniz)
-        .setTitle(emoji.kapal + " | Kullanıcı Susturuldu")
+        .setTitle("<:carpi:1573710006044590201>" + " | Kullanıcı Susturuldu")
         .setDescription(`**${user.tag}** başarıyla susturuldu!`)
         .addFields([
-          { name: emoji.kbdSaat + " Süre", value: timeString, inline: true },
-          { name: emoji.kbdNews + " Sebep", value: reason, inline: true },
-          { name: emoji.kbdUser + " Yetkili", value: `${interaction.user}`, inline: true },
+          { name: "⏰" + " Süre", value: timeString, inline: true },
+          { name: "📰" + " Sebep", value: reason, inline: true },
+          { name: "<:uye:1573466419541180436>" + " Yetkili", value: `${interaction.user}`, inline: true },
         ])
         .setThumbnail(user.displayAvatarURL())
-        .setFooter({ text: emoji.kbdDiscordLink + " 2024 Sunucu Yönetimi" }) // client.config.footer yerine sabit metin
+        .setFooter({ text: "🔗 2024 Sunucu Yönetimi" }) // client.config.footer yerine sabit metin
         .setTimestamp();
 
-      await interaction.editReply({ embeds: [embed] });
+      await interaction.editReply({ embeds: [embed] }).catch(() => {});
     } catch (error) {
       console.error("Mute komutunda hata:", error);
       
-      let errorMessage = emoji.kbdWarn + " Kullanıcı susturulurken bir hata oluştu.";
+      let errorMessage = "⚠️" + " Kullanıcı susturulurken bir hata oluştu.";
       
       if (error.code === 50013) {
-        errorMessage = emoji.kbdWarn + " Bu işlem için gerekli yetkilere sahip değilim!";
+        errorMessage = "⚠️" + " Bu işlem için gerekli yetkilere sahip değilim!";
       } else if (error.code === 50001) {
-        errorMessage = emoji.kbdWarn + " Kullanıcıyı görmek için yetkim yok!";
+        errorMessage = "⚠️" + " Kullanıcıyı görmek için yetkim yok!";
       }
       
       await interaction.editReply({
         content: errorMessage,
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
   },
 };

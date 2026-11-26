@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder, PermissionsBitField } = require("discord.js");
 const db = require("croxydb");
 
@@ -24,7 +23,7 @@ module.exports = {
 
         // Kullanıcının "Rolleri Yönet" yetkisi olup olmadığını kontrol ediyoruz
         if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageRoles)) {
-            return interaction.reply({ content: emoji.carpi + "  | Rolleri Yönet Yetkiniz Yok!", ephemeral: true });
+            return await interaction.reply({ content: "<:carpi:1573710006044590201>" + "  | Rolleri Yönet Yetkiniz Yok!", ephemeral: true }).catch(() => {});
         }
 
         const rol = interaction.options.getRole('rol');  // Hedef rolü alıyoruz
@@ -36,10 +35,10 @@ module.exports = {
 
         // Eğer botun rolü, hedef rolün üstündeyse işlem yapabiliyoruz
         if (targetRole.position >= botRole.position) {
-            return interaction.reply({ 
-                content: emoji.carpi + "  | Rolüm, bu işlemi gerçekleştirebilmek için yeterince yüksek değil. Lütfen rolümü yükseltir misiniz?",
+            return await interaction.reply({ 
+                content: "<:carpi:1573710006044590201>" + "  | Rolüm, bu işlemi gerçekleştirebilmek için yeterince yüksek değil. Lütfen rolümü yükseltir misiniz?",
                 ephemeral: true 
-            });
+            }).catch(() => {});
         }
 
         try {
@@ -47,17 +46,17 @@ module.exports = {
             await targetMember.roles.remove(targetRole);
             const embed = new EmbedBuilder()
                 .setColor("Green")
-                .setDescription(`${emoji.tik}  | Başarıyla **${user.user.username}** kullanıcısının **${rol.name}** rolü alındı!`);
+                .setDescription(`<a:onay_2:1572348789304332470>  | Başarıyla **${user.user.username}** kullanıcısının **${rol.name}** rolü alındı!`);
 
-            return interaction.reply({ embeds: [embed] });
+            return await interaction.reply({ embeds: [embed] }).catch(() => {});
         } catch (error) {
             // Hata mesajı daha ayrıntılı olarak kullanıcıya iletiliyor
             console.error('Rol çıkarma sırasında bir hata oluştu:', error);
             const embed = new EmbedBuilder()
                 .setColor("Red")
-                .setDescription(`${emoji.carpi}  | Rol çıkarma işlemi sırasında bir hata oluştu. Lütfen tekrar deneyin veya botun yetkilerini kontrol edin.`);
+                .setDescription(`<:carpi:1573710006044590201>  | Rol çıkarma işlemi sırasında bir hata oluştu. Lütfen tekrar deneyin veya botun yetkilerini kontrol edin.`);
 
-            return interaction.reply({ embeds: [embed], ephemeral: true });
+            return await interaction.reply({ embeds: [embed], ephemeral: true }).catch(() => {});
         }
     },
 };

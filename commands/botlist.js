@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const Discord = require("discord.js");
 const db = require("croxydb");
 const config = require("../config.json"); // Make sure this path is correct
@@ -58,14 +57,14 @@ module.exports = {
     run: async (client, interaction) => {
         // Permission check for the command user
         if (!interaction.member.permissions.has(Discord.PermissionsBitField.Flags.Administrator)) {
-            return interaction.reply({
+            return await interaction.reply({
                 embeds: [new Discord.EmbedBuilder()
                     .setColor("Red")
                     .setTitle("Yetersiz Yetki!")
-                    .setDescription(emoji.carpi + " | Bu komutu kullanabilmek için `Yönetici` yetkisine sahip olmalısın!")
+                    .setDescription("<:carpi:1573710006044590201>" + " | Bu komutu kullanabilmek için `Yönetici` yetkisine sahip olmalısın!")
                     .setFooter({ text: `${config["bot-adi"]}` })
                 ], ephemeral: true
-            });
+            }).catch(() => {});
         }
 
         const logChannel = interaction.options.getChannel('botlist-log');
@@ -105,9 +104,9 @@ module.exports = {
                 name: `${config["bot-adi"]} - Botlist Sistemi`,
                 iconURL: interaction.client.user.displayAvatarURL(),
             })
-            .setTitle(emoji.tik + " | Başarıyla Ayarlandı!")
+            .setTitle("<a:onay_2:1572348789304332470>" + " | Başarıyla Ayarlandı!")
             .setDescription(
-                `> Botlist sistemi bu sunucu için başarıyla **etkinleştirildi**!\n\n${emoji.kbdNews} **Yapılandırılan Ayarlar:**\n• ${emoji.kbdNews} Log Kanalı: <#${logChannel.id}>\n• ${emoji.kbdBot} Bot Rolü: <@&${botRole.id}>\n• ${emoji.kbdUser} Geliştirici Rolü: <@&${devRole.id}>\n• ${emoji.kbdCalisma} Yetkili Rolü: <@&${adminRole.id}>\n• ${emoji.tik} Onay Kanalı: <#${approvalChannel.id}>\n• ${emoji.tik} Bot Ekle Kanalı: <#${addBotChannel.id}>\n• ${emoji.kapal} Ayrıldı Log Kanalı: <#${leaveLogChannel.id}>`
+                `> Botlist sistemi bu sunucu için başarıyla **etkinleştirildi**!\n\n📰 **Yapılandırılan Ayarlar:**\n• 📰 Log Kanalı: <#${logChannel.id}>\n• <:bots:1572349347323183254> Bot Rolü: <@&${botRole.id}>\n• <:uye:1573466419541180436> Geliştirici Rolü: <@&${devRole.id}>\n• <:dev:1572351739561119744> Yetkili Rolü: <@&${adminRole.id}>\n• <a:onay_2:1572348789304332470> Onay Kanalı: <#${approvalChannel.id}>\n• <a:onay_2:1572348789304332470> Bot Ekle Kanalı: <#${addBotChannel.id}>\n• <:carpi:1573710006044590201> Ayrıldı Log Kanalı: <#${leaveLogChannel.id}>`
             )
             .setThumbnail(interaction.client.user.displayAvatarURL())
             .setThumbnail(interaction.client.user.displayAvatarURL())
@@ -119,7 +118,7 @@ module.exports = {
 
         const menuEmbed = new Discord.EmbedBuilder()
             .setColor("Random")
-            .setTitle(emoji.kbdNews + " | Botumu Nasıl Eklerim?")
+            .setTitle("📰" + " | Botumu Nasıl Eklerim?")
             .setDescription("> Aşağıdaki **Bot Ekle** butonuna basarak botunu ekleyebilirsin!")
             .setFooter({ text: `${config["bot-adi"]}` });
 
@@ -135,7 +134,7 @@ module.exports = {
         // Send the bot add message in the designated channel
         try {
             await addBotChannel.send({ embeds: [menuEmbed], components: [row11] });
-            await interaction.reply({ embeds: [successEmbed], components: [row1] });
+            await interaction.reply({ embeds: [successEmbed], components: [row1] }).catch(() => {});
 
             db.set(`log_${interaction.guild.id}`, logChannel.id);
             db.set(`botRol_${interaction.guild.id}`, botRole.id);
@@ -148,7 +147,7 @@ module.exports = {
             db.set(`botlist_kurulu_${interaction.guild.id}`, true); // Mark botlist as set up
         } catch (error) {
             console.error("Error setting up botlist:", error);
-            await interaction.reply({ content: "Botlist sistemini ayarlarken bir hata oluştu. Botun gerekli kanallara mesaj gönderme ve rolleri yönetme yetkisi olduğundan emin olun.", ephemeral: true });
+            await interaction.reply({ content: "Botlist sistemini ayarlarken bir hata oluştu. Botun gerekli kanallara mesaj gönderme ve rolleri yönetme yetkisi olduğundan emin olun.", ephemeral: true }).catch(() => {});
         }
     }
 };
@@ -162,10 +161,10 @@ client.on('interactionCreate', async interaction => {
         if (customId.startsWith('botlist_botekle_everyone')) {
             const botlistKurulu = db.fetch(`botlist_kurulu_${interaction.guild.id}`);
             if (!botlistKurulu) {
-                return interaction.reply({
-                    content: emoji.carpi + ' Botlist sistemi kurulu değil! Lütfen yetkililere `/botlist-ayarla` komutu ile botlist sistemini kurmalarını söyleyin.',
+                return await interaction.reply({
+                    content: "<:carpi:1573710006044590201>" + ' Botlist sistemi kurulu değil! Lütfen yetkililere `/botlist-ayarla` komutu ile botlist sistemini kurmalarını söyleyin.',
                     ephemeral: true
-                });
+                }).catch(() => {});
             }
 
             const modal = new Discord.ModalBuilder()
@@ -189,11 +188,11 @@ client.on('interactionCreate', async interaction => {
 
             modal.addComponents(row1, row2);
 
-            await interaction.showModal(modal);
+            await interaction.showModal(modal).catch(() => {});
         } else if (customId.startsWith('botlist_onayla_')) {
             const adminRol = db.fetch(`adminRol_${interaction.guild.id}`);
             if (!interaction.member.roles.cache.has(adminRol)) {
-                return interaction.reply({ content: 'Bu butonu kullanmak için yetkili rolüne sahip olmalısın!', ephemeral: true });
+                return await interaction.reply({ content: 'Bu butonu kullanmak için yetkili rolüne sahip olmalısın!', ephemeral: true }).catch(() => {});
             }
             const botId = customId.split('_')[2];
             const botRol = db.fetch(`botRol_${interaction.guild.id}`);
@@ -205,24 +204,24 @@ client.on('interactionCreate', async interaction => {
                 const botMember = await interaction.guild.members.fetch(botId).catch(() => null);
 
                 if (!member) {
-                    return interaction.reply({ content: `Bot sahibi sunucuda bulunamadı.`, ephemeral: true });
+                    return await interaction.reply({ content: `Bot sahibi sunucuda bulunamadı.`, ephemeral: true }).catch(() => {});
                 }
 
                 if (!botMember) {
-                    return interaction.reply({ content: `Bot sunucuda bulunamadı. Lütfen botun sunucuya eklendiğinden emin olun.`, ephemeral: true });
+                    return await interaction.reply({ content: `Bot sunucuda bulunamadı. Lütfen botun sunucuya eklendiğinden emin olun.`, ephemeral: true }).catch(() => {});
                 }
 
                 // Check if the bot's role is higher than the roles it's trying to assign
                 // And if the bot has MANAGE_ROLES permission.
                 if (interaction.guild.members.me.roles.highest.position <= botMember.roles.highest.position ||
                     interaction.guild.members.me.roles.highest.position <= member.roles.highest.position) {
-                    return interaction.reply({ content: 'Botun, bu rolleri atamak için yeterli yetkisi yok. Lütfen bot rolünü ve/veya developer rolünü botun en yüksek rolünün altına taşıyın.', ephemeral: true });
+                    return await interaction.reply({ content: 'Botun, bu rolleri atamak için yeterli yetkisi yok. Lütfen bot rolünü ve/veya developer rolünü botun en yüksek rolünün altına taşıyın.', ephemeral: true }).catch(() => {});
                 }
 
                 await botMember.roles.add(botRol);
                 await member.roles.add(devRol);
 
-                await interaction.reply({ content: 'Bot başarıyla eklendi ve roller verildi!', ephemeral: true });
+                await interaction.reply({ content: 'Bot başarıyla eklendi ve roller verildi!', ephemeral: true }).catch(() => {});
                 const botInviteLink = `https://discord.com/oauth2/authorize?client_id=${botId}&scope=bot&permissions=0`; // Consider specifying more permissions if needed
 
                 const logKanal = db.fetch(`log_${interaction.guild.id}`);
@@ -240,12 +239,12 @@ client.on('interactionCreate', async interaction => {
 
             } catch (error) {
                 console.error("Error adding roles:", error);
-                await interaction.reply({ content: 'Bot eklenirken bir hata oluştu. Botun "Üyeleri Yönet" iznine sahip olduğundan ve verilen rollerin botun rolünün altında olduğundan emin olun.', ephemeral: true });
+                await interaction.reply({ content: 'Bot eklenirken bir hata oluştu. Botun "Üyeleri Yönet" iznine sahip olduğundan ve verilen rollerin botun rolünün altında olduğundan emin olun.', ephemeral: true }).catch(() => {});
             }
         } else if (customId.startsWith('botlist_ayarlar_')) {
             const adminRol = db.fetch(`adminRol_${interaction.guild.id}`);
             if (!interaction.member.roles.cache.has(adminRol)) {
-                return interaction.reply({ content: 'Bu butonu kullanmak için yetkili rolüne sahip olmalısın!', ephemeral: true });
+                return await interaction.reply({ content: 'Bu butonu kullanmak için yetkili rolüne sahip olmalısın!', ephemeral: true }).catch(() => {});
             }
             const menu = new Discord.StringSelectMenuBuilder()
                 .setCustomId('select_ayarlar')
@@ -261,11 +260,11 @@ client.on('interactionCreate', async interaction => {
                 ]);
 
             const row = new Discord.ActionRowBuilder().addComponents(menu);
-            await interaction.reply({ content: 'Ayarlar menüsü:', components: [row], ephemeral: true });
+            await interaction.reply({ content: 'Ayarlar menüsü:', components: [row], ephemeral: true }).catch(() => {});
         } else if (customId.startsWith('botlist_kapat_')) {
             const adminRol = db.fetch(`adminRol_${interaction.guild.id}`);
             if (!interaction.member.roles.cache.has(adminRol)) {
-                return interaction.reply({ content: 'Bu butonu kullanmak için yetkili rolüne sahip olmalısın!', ephemeral: true });
+                return await interaction.reply({ content: 'Bu butonu kullanmak için yetkili rolüne sahip olmalısın!', ephemeral: true }).catch(() => {});
             }
             db.delete(`log_${interaction.guild.id}`);
             db.delete(`botRol_${interaction.guild.id}`);
@@ -277,11 +276,11 @@ client.on('interactionCreate', async interaction => {
             db.delete(`botSira_${interaction.guild.id}`);
             db.delete(`botlist_kurulu_${interaction.guild.id}`); // Remove botlist setup status
 
-            await interaction.reply({ content: 'Botlist sistemi başarıyla sıfırlandı!', ephemeral: true });
+            await interaction.reply({ content: 'Botlist sistemi başarıyla sıfırlandı!', ephemeral: true }).catch(() => {});
         } else if (customId.startsWith('botlist_reddet_')) {
             const adminRol = db.fetch(`adminRol_${interaction.guild.id}`);
             if (!interaction.member.roles.cache.has(adminRol)) {
-                return interaction.reply({ content: 'Bu butonu kullanmak için yetkili rolüne sahip olmalısın!', ephemeral: true });
+                return await interaction.reply({ content: 'Bu butonu kullanmak için yetkili rolüne sahip olmalısın!', ephemeral: true }).catch(() => {});
             }
             const botId = customId.split('_')[2];
             const userId = db.fetch(`botOwner_${botId}`);
@@ -291,7 +290,7 @@ client.on('interactionCreate', async interaction => {
                 if (member) { // Only try to send DM if user is found
                     await member.send(`Botunuz reddedildi. Bot ID: ${botId}`);
                 }
-                await interaction.reply({ content: 'Bot başarıyla reddedildi ve sahibine bildirim gönderildi (varsa)!', ephemeral: true });
+                await interaction.reply({ content: 'Bot başarıyla reddedildi ve sahibine bildirim gönderildi (varsa)!', ephemeral: true }).catch(() => {});
 
                 const logKanal = db.fetch(`log_${interaction.guild.id}`);
                 if (logKanal) { // Check if log channel is set
@@ -307,17 +306,17 @@ client.on('interactionCreate', async interaction => {
                 }
             } catch (error) {
                 console.error("Error rejecting bot:", error);
-                await interaction.reply({ content: 'Bot reddedilirken bir hata oluştu.', ephemeral: true });
+                await interaction.reply({ content: 'Bot reddedilirken bir hata oluştu.', ephemeral: true }).catch(() => {});
             }
         } else if (customId.startsWith('botlist_testet_')) {
             const botId = customId.split('_')[2];
             const botInviteLink = `https://discord.com/oauth2/authorize?client_id=${botId}&scope=bot&permissions=0`;
 
-            await interaction.reply({ content: `Botu test etmek için [buraya tıklayın](${botInviteLink})`, ephemeral: true });
+            await interaction.reply({ content: `Botu test etmek için [buraya tıklayın](${botInviteLink})`, ephemeral: true }).catch(() => {});
         } else if (customId.startsWith('botlist_bilgilendirme_')) {
             const adminRol = db.fetch(`adminRol_${interaction.guild.id}`);
             if (!interaction.member.roles.cache.has(adminRol)) {
-                return interaction.reply({ content: 'Bu butonu kullanmak için yetkili rolüne sahip olmalısın!', ephemeral: true });
+                return await interaction.reply({ content: 'Bu butonu kullanmak için yetkili rolüne sahip olmalısın!', ephemeral: true }).catch(() => {});
             }
             const bilgilendirmeEmbed = new Discord.EmbedBuilder()
                 .setColor("Yellow")
@@ -331,7 +330,7 @@ client.on('interactionCreate', async interaction => {
                 )
                 .setFooter({ text: "Bot-List Sistemi" });
 
-            await interaction.reply({ embeds: [Embed], ephemeral: true });
+            await interaction.reply({ embeds: [Embed], ephemeral: true }).catch(() => {});
         }
     } else if (interaction.isStringSelectMenu() && interaction.customId === 'select_ayarlar') {
         const selectedValue = interaction.values[0];
@@ -438,9 +437,9 @@ client.on('interactionCreate', async interaction => {
         }
 
         if (modal) {
-            await interaction.showModal(modal);
+            await interaction.showModal(modal).catch(() => {});
         } else {
-            await interaction.reply({ content: 'Geçersiz ayar seçimi.', ephemeral: true });
+            await interaction.reply({ content: 'Geçersiz ayar seçimi.', ephemeral: true }).catch(() => {});
         }
     } else if (interaction.isModalSubmit()) {
         const modalId = interaction.customId;
@@ -452,12 +451,12 @@ client.on('interactionCreate', async interaction => {
                     const logChannel = await interaction.guild.channels.fetch(logChannelId);
                     if (logChannel && logChannel.type === Discord.ChannelType.GuildText) { // Ensure it's a text channel
                         db.set(`log_${interaction.guild.id}`, logChannelId);
-                        await interaction.reply({ content: `Log kanalı başarıyla ${logChannel} olarak ayarlandı!`, ephemeral: true });
+                        await interaction.reply({ content: `Log kanalı başarıyla ${logChannel} olarak ayarlandı!`, ephemeral: true }).catch(() => {});
                     } else {
-                        await interaction.reply({ content: 'Geçersiz kanal ID\'si veya kanal metin kanalı değil.', ephemeral: true });
+                        await interaction.reply({ content: 'Geçersiz kanal ID\'si veya kanal metin kanalı değil.', ephemeral: true }).catch(() => {});
                     }
                 } catch (error) {
-                    await interaction.reply({ content: 'Kanal bulunamadı.', ephemeral: true });
+                    await interaction.reply({ content: 'Kanal bulunamadı.', ephemeral: true }).catch(() => {});
                 }
                 break;
 
@@ -467,12 +466,12 @@ client.on('interactionCreate', async interaction => {
                     const botRole = await interaction.guild.roles.fetch(botRoleId);
                     if (botRole) {
                         db.set(`botRol_${interaction.guild.id}`, botRoleId);
-                        await interaction.reply({ content: `Bot rolü başarıyla ${botRole} olarak ayarlandı!`, ephemeral: true });
+                        await interaction.reply({ content: `Bot rolü başarıyla ${botRole} olarak ayarlandı!`, ephemeral: true }).catch(() => {});
                     } else {
-                        await interaction.reply({ content: 'Geçersiz rol ID\'si.', ephemeral: true });
+                        await interaction.reply({ content: 'Geçersiz rol ID\'si.', ephemeral: true }).catch(() => {});
                     }
                 } catch (error) {
-                    await interaction.reply({ content: 'Rol bulunamadı.', ephemeral: true });
+                    await interaction.reply({ content: 'Rol bulunamadı.', ephemeral: true }).catch(() => {});
                 }
                 break;
 
@@ -482,12 +481,12 @@ client.on('interactionCreate', async interaction => {
                     const devRole = await interaction.guild.roles.fetch(devRoleId);
                     if (devRole) {
                         db.set(`devRol_${interaction.guild.id}`, devRoleId);
-                        await interaction.reply({ content: `Developer rolü başarıyla ${devRole} olarak ayarlandı!`, ephemeral: true });
+                        await interaction.reply({ content: `Developer rolü başarıyla ${devRole} olarak ayarlandı!`, ephemeral: true }).catch(() => {});
                     } else {
-                        await interaction.reply({ content: 'Geçersiz rol ID\'si.', ephemeral: true });
+                        await interaction.reply({ content: 'Geçersiz rol ID\'si.', ephemeral: true }).catch(() => {});
                     }
                 } catch (error) {
-                    await interaction.reply({ content: 'Rol bulunamadı.', ephemeral: true });
+                    await interaction.reply({ content: 'Rol bulunamadı.', ephemeral: true }).catch(() => {});
                 }
                 break;
 
@@ -497,12 +496,12 @@ client.on('interactionCreate', async interaction => {
                     const adminRole = await interaction.guild.roles.fetch(adminRoleId);
                     if (adminRole) {
                         db.set(`adminRol_${interaction.guild.id}`, adminRoleId);
-                        await interaction.reply({ content: `Yetkili rolü başarıyla ${adminRole} olarak ayarlandı!`, ephemeral: true });
+                        await interaction.reply({ content: `Yetkili rolü başarıyla ${adminRole} olarak ayarlandı!`, ephemeral: true }).catch(() => {});
                     } else {
-                        await interaction.reply({ content: 'Geçersiz rol ID\'si.', ephemeral: true });
+                        await interaction.reply({ content: 'Geçersiz rol ID\'si.', ephemeral: true }).catch(() => {});
                     }
                 } catch (error) {
-                    await interaction.reply({ content: 'Rol bulunamadı.', ephemeral: true });
+                    await interaction.reply({ content: 'Rol bulunamadı.', ephemeral: true }).catch(() => {});
                 }
                 break;
 
@@ -512,12 +511,12 @@ client.on('interactionCreate', async interaction => {
                     const onayChannel = await interaction.guild.channels.fetch(onayChannelId);
                     if (onayChannel && onayChannel.type === Discord.ChannelType.GuildText) {
                         db.set(`onay_${interaction.guild.id}`, onayChannelId);
-                        await interaction.reply({ content: `Onay kanalı başarıyla ${onayChannel} olarak ayarlandı!`, ephemeral: true });
+                        await interaction.reply({ content: `Onay kanalı başarıyla ${onayChannel} olarak ayarlandı!`, ephemeral: true }).catch(() => {});
                     } else {
-                        await interaction.reply({ content: 'Geçersiz kanal ID\'si veya kanal metin kanalı değil.', ephemeral: true });
+                        await interaction.reply({ content: 'Geçersiz kanal ID\'si veya kanal metin kanalı değil.', ephemeral: true }).catch(() => {});
                     }
                 } catch (error) {
-                    await interaction.reply({ content: 'Kanal bulunamadı.', ephemeral: true });
+                    await interaction.reply({ content: 'Kanal bulunamadı.', ephemeral: true }).catch(() => {});
                 }
                 break;
 
@@ -527,12 +526,12 @@ client.on('interactionCreate', async interaction => {
                     const botekleChannel = await interaction.guild.channels.fetch(botekleChannelId);
                     if (botekleChannel && botekleChannel.type === Discord.ChannelType.GuildText) {
                         db.set(`botekle_${interaction.guild.id}`, botekleChannelId);
-                        await interaction.reply({ content: `Bot ekle kanalı başarıyla ${botekleChannel} olarak ayarlandı!`, ephemeral: true });
+                        await interaction.reply({ content: `Bot ekle kanalı başarıyla ${botekleChannel} olarak ayarlandı!`, ephemeral: true }).catch(() => {});
                     } else {
-                        await interaction.reply({ content: 'Geçersiz kanal ID\'si veya kanal metin kanalı değil.', ephemeral: true });
+                        await interaction.reply({ content: 'Geçersiz kanal ID\'si veya kanal metin kanalı değil.', ephemeral: true }).catch(() => {});
                     }
                 } catch (error) {
-                    await interaction.reply({ content: 'Kanal bulunamadı.', ephemeral: true });
+                    await interaction.reply({ content: 'Kanal bulunamadı.', ephemeral: true }).catch(() => {});
                 }
                 break;
 
@@ -542,12 +541,12 @@ client.on('interactionCreate', async interaction => {
                     const ayrildiLogChannel = await interaction.guild.channels.fetch(ayrildiLogChannelId);
                     if (ayrildiLogChannel && ayrildiLogChannel.type === Discord.ChannelType.GuildText) {
                         db.set(`ayrildiLog_${interaction.guild.id}`, ayrildiLogChannelId);
-                        await interaction.reply({ content: `Ayrıldı log kanalı başarıyla ${ayrildiLogChannel} olarak ayarlandı!`, ephemeral: true });
+                        await interaction.reply({ content: `Ayrıldı log kanalı başarıyla ${ayrildiLogChannel} olarak ayarlandı!`, ephemeral: true }).catch(() => {});
                     } else {
-                        await interaction.reply({ content: 'Geçersiz kanal ID\'si veya kanal metin kanalı değil.', ephemeral: true });
+                        await interaction.reply({ content: 'Geçersiz kanal ID\'si veya kanal metin kanalı değil.', ephemeral: true }).catch(() => {});
                     }
                 } catch (error) {
-                    await interaction.reply({ content: 'Kanal bulunamadı.', ephemeral: true });
+                    await interaction.reply({ content: 'Kanal bulunamadı.', ephemeral: true }).catch(() => {});
                 }
                 break;
         }
@@ -559,10 +558,10 @@ client.on('interactionCreate', async interaction => {
         if (interaction.customId === 'botlist_botekle_modal') {
             const botlistKurulu = db.fetch(`botlist_kurulu_${interaction.guild.id}`);
             if (!botlistKurulu) {
-                return interaction.reply({
-                    content: emoji.carpi + ' Botlist sistemi kurulu değil! Lütfen yetkililere `/botlist-ayarla` komutu ile botlist sistemini kurmalarını söyleyin.',
+                return await interaction.reply({
+                    content: "<:carpi:1573710006044590201>" + ' Botlist sistemi kurulu değil! Lütfen yetkililere `/botlist-ayarla` komutu ile botlist sistemini kurmalarını söyleyin.',
                     ephemeral: true
-                });
+                }).catch(() => {});
             }
 
             const botId = interaction.fields.getTextInputValue('botlist_bot_id');
@@ -603,7 +602,7 @@ client.on('interactionCreate', async interaction => {
                 );
 
             try {
-                await interaction.reply({ content: 'Bot ekleme talebiniz alındı!', ephemeral: true });
+                await interaction.reply({ content: 'Bot ekleme talebiniz alındı!', ephemeral: true }).catch(() => {});
 
                 // Ensure channels exist before sending messages
                 if (Onay) {
@@ -621,7 +620,7 @@ client.on('interactionCreate', async interaction => {
                 db.set(`botSira_${interaction.guild.id}`, sira + 1);
             } catch (error) {
                 console.error("Error submitting bot add modal:", error);
-                await interaction.reply({ content: 'Bir hata oluştu. Lütfen kanal ID\'lerinin doğru olduğundan ve botun bu kanallara mesaj gönderme yetkisi olduğundan emin olun.', ephemeral: true });
+                await interaction.reply({ content: 'Bir hata oluştu. Lütfen kanal ID\'lerinin doğru olduğundan ve botun bu kanallara mesaj gönderme yetkisi olduğundan emin olun.', ephemeral: true }).catch(() => {});
             }
         }
     }

@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const config = require("../config.json");
 
@@ -12,10 +11,10 @@ module.exports = {
         try {
            
             if (!interaction.guild) {
-                return interaction.reply({
+                return await interaction.reply({
                     content: "Bu komut yalnızca bir sunucuda kullanılabilir!",
                     ephemeral: true,
-                });
+                }).catch(() => {});
             }
 
             const systems = [
@@ -25,7 +24,6 @@ module.exports = {
                 { name: "Görsel Engel Sistemi", key: `görselengel_${interaction.guild.id}` },
                 { name: "Giriş Çıkış Sistemi", key: `hgbb_${interaction.guild.id}` },
                 { name: "Küfür Engel Sistemi", key: `kufurengel_${interaction.guild.id}` },
-                { name: "Mod Log Sistemi", key: `modlogK_${interaction.guild.id}` },
                 { name: "Mute Sistemi", key: `yetkili_${interaction.guild.id}` },
                 { name: "Oto Rol Sistemi", key: `otorol_${interaction.guild.id}` },
                 { name: "Oto Tag Sistemi", key: `ototag_${interaction.guild.id}` },
@@ -39,7 +37,7 @@ module.exports = {
 
             const fields = systems.map(system => ({
                 name: `**${system.name}**`,
-                value: db.fetch(system.key) ? [emoji.acik + " | Açık"] : emoji.kapal + " | Kapalı",
+                value: db.fetch(system.key) ? ["<a:onay_2:1572348789304332470>" + " | Açık"] : "<:carpi:1573710006044590201>" + " | Kapalı",
                 inline: true,
             }));
 
@@ -48,8 +46,8 @@ module.exports = {
             fields.push({
                 name: "**Sayaç Sistemi**",
                 value: sayacData
-                    ? `${emoji.acik} | Açık  ${typeof sayacData === 'object' ? sayacData.target || 'Hedef belirtilmemiş' : sayacData}`
-                    : emoji.kapal + " | Kapalı",
+                    ? `<a:onay_2:1572348789304332470> | Açık  ${typeof sayacData === 'object' ? sayacData.target || 'Hedef belirtilmemiş' : sayacData}`
+                    : "<:carpi:1573710006044590201>" + " | Kapalı",
                 inline: true,
             });
 
@@ -67,7 +65,7 @@ module.exports = {
 
            
             const embed = new EmbedBuilder()
-                .setTitle(`${emoji.kbdCalisma} | ${botName} - Ayarlar Menüsü!`)
+                .setTitle(`<:ayar:1572348878663979229> | ${botName} - Ayarlar Menüsü!`)
                 .addFields(fields)
                 .setColor("Blue")
                 .setTimestamp()
@@ -83,12 +81,12 @@ module.exports = {
                 try {
                     
                     await i.message.delete();
-                    await i.reply({ content: "Mesaj başarıyla silindi!", ephemeral: true });
+                    await i.reply({ content: "Mesaj başarıyla silindi!", ephemeral: true }).catch(() => {});
               
                     collector.stop("message_deleted");
                 } catch (error) {
                     console.error("Mesaj silinirken hata oluştu:", error);
-                    await i.reply({ content: "Mesaj silinirken bir hata oluştu!", ephemeral: true });
+                    await i.reply({ content: "Mesaj silinirken bir hata oluştu!", ephemeral: true }).catch(() => {});
                 }
             });
 
@@ -121,7 +119,7 @@ module.exports = {
             await interaction.reply({
                 content: "Komut çalıştırılırken bir hata oluştu. Lütfen daha sonra tekrar deneyin.",
                 ephemeral: true,
-            });
+            }).catch(() => {});
         }
     },
 };

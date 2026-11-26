@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const {
     Client,
     EmbedBuilder,
@@ -18,16 +17,16 @@ const {
       const icon = interaction.guild.iconURL({ dynamic: true, size: 4096 });
   
       if (!icon) {
-        return interaction.reply({
-          content: emoji.carpi + " Bu sunucunun bir simgesi yok!",
+        return await interaction.reply({
+          content: "<:carpi:1573710006044590201>" + " Bu sunucunun bir simgesi yok!",
           ephemeral: true,
-        });
+        }).catch(() => {});
       }
   
       const embed = new EmbedBuilder()
         .setColor("#ff66cc")
-        .setTitle(`${emoji.kbdTac} ${interaction.guild.name} • Sunucu Avatarı`)
-        .setDescription(`${emoji.kbdDiscordLink} [Avatar Bağlantısı](${icon})\n${emoji.kbdOyun} Sunucu simgesine bir göz atalım:`)
+        .setTitle(`<:tac:1573708100500721726> ${interaction.guild.name} • Sunucu Avatarı`)
+        .setDescription(`<:link:1573709734693961859> [Avatar Bağlantısı](${icon})\n<:oyun:1573710158490767503> Sunucu simgesine bir göz atalım:`)
         .setImage(icon)
         .setFooter({
           text: `Sunucu ID: ${interaction.guild.id} | Üye Sayısı: ${interaction.guild.memberCount}`,
@@ -37,7 +36,7 @@ const {
   
       const row = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
-          .setLabel(emoji.kbdDiscordLink + " Avatarı Yeni Sekmede Aç")
+          .setLabel("<:link:1573709734693961859>" + " Avatarı Yeni Sekmede Aç")
           .setStyle(ButtonStyle.Link)
           .setURL(icon)
       );
@@ -45,7 +44,7 @@ const {
       await interaction.reply({
         embeds: [embed],
         components: [row],
-      });
+      }).catch(() => {});
     },
   };
   

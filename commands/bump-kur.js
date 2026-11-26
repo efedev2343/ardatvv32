@@ -1,6 +1,5 @@
 const { EmbedBuilder, PermissionsBitField, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const db = require("croxydb");
-const emoji = require("../emoji.js");
 
 module.exports = {
   name: "bump-kur",
@@ -22,9 +21,9 @@ module.exports = {
   run: async (client, interaction) => {
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
       return await interaction.reply({
-        content: `${emoji.carpi} | Bu komutu kullanmak için yönetici yetkisine sahip olmalısınız!`,
+        content: `<:carpi:1573710006044590201> | Bu komutu kullanmak için yönetici yetkisine sahip olmalısınız!`,
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
     const guildId = interaction.guild.id;
@@ -35,23 +34,23 @@ module.exports = {
 
       const embed = new EmbedBuilder()
         .setColor("#57F287")
-        .setTitle(emoji.tik + " Bump Sistemi Kuruldu")
+        .setTitle("<a:onay_2:1572348789304332470>" + " Bump Sistemi Kuruldu")
         .setDescription(
           `Bump sistemi başarıyla **etkinleştirildi**!\n\nArtık \`/bump\` komutu kullanılabilir.\nTanıtım kanalı ayarlamak için \`/bump-kanal-ayarla\` komutunu kullanabilirsiniz.`
         )
         .setTimestamp();
 
-      return await interaction.reply({ embeds: [embed], ephemeral: true });
+      return await interaction.reply({ embeds: [embed], ephemeral: true }).catch(() => {});
     } else {
       db.set(`bumpSistemi_${guildId}`, "kapali");
 
       const embed = new EmbedBuilder()
         .setColor("#ED4245")
-        .setTitle(emoji.kbdKilit + " Bump Sistemi Kapatıldı")
+        .setTitle("<:kilit:1573706901051539476>" + " Bump Sistemi Kapatıldı")
         .setDescription("Bump sistemi devre dışı bırakıldı. `/bump` komutu artık kullanılmayacaktır.")
         .setTimestamp();
 
-      return await interaction.reply({ embeds: [embed], ephemeral: true });
+      return await interaction.reply({ embeds: [embed], ephemeral: true }).catch(() => {});
     }
   },
 };

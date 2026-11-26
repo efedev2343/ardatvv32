@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const {
     Client,
     EmbedBuilder,
@@ -18,11 +17,11 @@ const {
       const bannerUrl = guild.bannerURL({ dynamic: true, size: 1024 });
   
       if (!bannerUrl) {
-        return interaction.reply({
+        return await interaction.reply({
           embeds: [
             new EmbedBuilder()
               .setColor("Red")
-              .setTitle(emoji.carpi + " Sunucu Bannerı Yok!")
+              .setTitle("<:carpi:1573710006044590201>" + " Sunucu Bannerı Yok!")
               .setDescription("Bu sunucuda ayarlanmış bir **banner** bulunmamakta.")
               .setThumbnail("https://i.imgur.com/O3DHIA5.png")
               .setFooter({
@@ -31,23 +30,23 @@ const {
               })
           ],
           ephemeral: true,
-        });
+        }).catch(() => {});
       }
   
       const embed = new EmbedBuilder()
         .setColor("#ff0055")
-        .setTitle(`${emoji.kbdNews} ${guild.name} - Banner Görünümü`)
-        .setDescription(`${emoji.kbdDiscordLink} [Banner bağlantısı için buraya tıkla](${bannerUrl})`)
+        .setTitle(`📰 ${guild.name} - Banner Görünümü`)
+        .setDescription(`<:link:1573709734693961859> [Banner bağlantısı için buraya tıkla](${bannerUrl})`)
         .setImage(bannerUrl)
         .setThumbnail(guild.iconURL({ dynamic: true }))
         .setFooter({
-          text: `${emoji.admin}Üye Sayısı: ${guild.memberCount.toLocaleString()} • Oluşturulma: ${guild.createdAt.toLocaleDateString("tr-TR")}`,
+          text: `👥 Üye Sayısı: ${guild.memberCount.toLocaleString()} • Oluşturulma: ${guild.createdAt.toLocaleDateString("tr-TR")}`,
           iconURL: interaction.user.displayAvatarURL({ dynamic: true }),
         });
   
       const row = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
-          .setLabel(emoji.kbdDiscordLink + " Bannerı İndir")
+          .setLabel("<:link:1573709734693961859>" + " Bannerı İndir")
           .setStyle(ButtonStyle.Link)
           .setURL(bannerUrl)
       );
@@ -55,7 +54,7 @@ const {
       await interaction.reply({
         embeds: [embed],
         components: [row],
-      });
+      }).catch(() => {});
     }
   };
   

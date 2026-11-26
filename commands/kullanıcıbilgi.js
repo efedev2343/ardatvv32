@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Client, AttachmentBuilder } = require("discord.js");
 const { createCanvas, loadImage, registerFont } = require("canvas");
 const moment = require("moment");
@@ -65,16 +64,16 @@ module.exports = {
   run: async (client, interaction) => {
     try {
       const ephemeral = interaction.options.getBoolean("gizli") || false;
-      await interaction.deferReply({ ephemeral });
+      await interaction.deferReply({ ephemeral }).catch(() => {});
 
       const user = interaction.options.getUser("kullanıcı") || interaction.user;
       const member = await interaction.guild.members.fetch(user.id).catch(() => null);
 
       if (!member) {
-        return interaction.editReply({
-          content: emoji.carpi + "  Bu kullanıcı sunucuda bulunamadı",
+        return await interaction.editReply({
+          content: "<:carpi:1573710006044590201>" + "  Bu kullanıcı sunucuda bulunamadı",
           ephemeral: true
-        });
+        }).catch(() => {});
       }
 
       // Canvas setup with larger dimensions
@@ -234,7 +233,7 @@ module.exports = {
       
       ctx.font = "20px 'Poppins', 'Arial'";
       ctx.fillStyle = "#aaaaaa";
-      ctx.fillText(`${emoji.kbdUser} Kullanıcı Profil Bilgileri`, headerX, 130);
+      ctx.fillText(`👤 Kullanıcı Profil Bilgileri`, headerX, 130);
       ctx.shadowBlur = 0;
       
       // Divider line - adjusted position
@@ -248,45 +247,45 @@ module.exports = {
       // Prepare user info
       const statusMap = {
         online: "🟢 Çevrimiçi",
-        idle: emoji.kbdNews + " Boşta",
-        dnd: emoji.carpi + " Rahatsız Etmeyin",
+        idle: "📰" + " Boşta",
+        dnd: "❌" + " Rahatsız Etmeyin",
         offline: "⚫ Çevrimdışı"
       };
       
       const flags = user.flags?.toArray() || [];
       const badgeNames = {
-        ActiveDeveloper: emoji.kbdUser + " Aktif Geliştirici",
-        BugHunterLevel1: emoji.carpi + " Hata Avcısı",
-        BugHunterLevel2: emoji.carpi + " Hata Avcısı Seviye 2",
-        PremiumEarlySupporter: emoji.kbdTac + " Erken Destekçi",
-        Partner: emoji.kbdOyun + " Discord Partneri",
-        Staff: emoji.kbdUser + " Discord Ekibi",
-        HypeSquadOnlineHouse1: emoji.kbdZil + " HypeSquad Bravery",
-        HypeSquadOnlineHouse2: emoji.kbdOyun + " HypeSquad Brilliance",
-        HypeSquadOnlineHouse3: emoji.kbdOyun + " HypeSquad Balance",
-        Hypesquad: emoji.kbdZil + " HypeSquad Etkinlikleri",
-        CertifiedModerator: emoji.admin + " Sertifikalı Moderator",
-        VerifiedDeveloper: emoji.tik + " Onaylı Geliştirici"
+        ActiveDeveloper: "👤" + " Aktif Geliştirici",
+        BugHunterLevel1: "❌" + " Hata Avcısı",
+        BugHunterLevel2: "❌" + " Hata Avcısı Seviye 2",
+        PremiumEarlySupporter: "👑" + " Erken Destekçi",
+        Partner: "🎮" + " Discord Partneri",
+        Staff: "👤" + " Discord Ekibi",
+        HypeSquadOnlineHouse1: "🔔" + " HypeSquad Bravery",
+        HypeSquadOnlineHouse2: "🎮" + " HypeSquad Brilliance",
+        HypeSquadOnlineHouse3: "🎮" + " HypeSquad Balance",
+        Hypesquad: "🔔" + " HypeSquad Etkinlikleri",
+        CertifiedModerator: "🛡️" + " Sertifikalı Moderator",
+        VerifiedDeveloper: "✅" + " Onaylı Geliştirici"
       };
       
       const badges = flags.map(flag => badgeNames[flag] || flag).join(", ") || "Yok";
       
       const userInfo = [
-        { title: emoji.kbdUser + " Kullanıcı", value: user.tag },
-        { title: emoji.kbdApi + " ID", value: user.id },
-        { title: emoji.kbdApi + " Takma Ad", value: member.nickname || "Yok" },
-        { title: emoji.kbdTac + " Rozetler", value: badges },
+        { title: "👤" + " Kullanıcı", value: user.tag },
+        { title: "🧩" + " ID", value: user.id },
+        { title: "🧩" + " Takma Ad", value: member.nickname || "Yok" },
+        { title: "👑" + " Rozetler", value: badges },
         { title: "📅 Hesap Oluşturulma", value: moment(user.createdAt).format("LL LTS") },
-        { title: emoji.kbdSaat + " Hesap Yaşı", value: moment(user.createdAt).fromNow(true) + " önce" },
+        { title: "⏰" + " Hesap Yaşı", value: moment(user.createdAt).fromNow(true) + " önce" },
         { title: "📆 Sunucuya Katılma", value: moment(member.joinedAt).format("LL LTS") },
-        { title: emoji.kbdSaat + " Sunucuda Süre", value: moment(member.joinedAt).fromNow(true) + " önce" },
-        { title: emoji.kbdNews + " Durum", value: statusMap[member.presence?.status] || "Bilinmiyor" },
-        { title: emoji.kbdApi + " Cihaz", value: getActiveDevices(member.presence) || "Bilinmiyor" },
-        { title: emoji.kbdOyun + " Rol Sayısı", value: (member.roles.cache.size - 1).toString() },
-        { title: emoji.kbdTac + " En Yüksek Rol", value: member.roles.highest.name || "Yok" },
-        { title: emoji.kbdOyun + " Boost Durumu", value: member.premiumSince ? 
+        { title: "⏰" + " Sunucuda Süre", value: moment(member.joinedAt).fromNow(true) + " önce" },
+        { title: "📰" + " Durum", value: statusMap[member.presence?.status] || "Bilinmiyor" },
+        { title: "🧩" + " Cihaz", value: getActiveDevices(member.presence) || "Bilinmiyor" },
+        { title: "🎮" + " Rol Sayısı", value: (member.roles.cache.size - 1).toString() },
+        { title: "👑" + " En Yüksek Rol", value: member.roles.highest.name || "Yok" },
+        { title: "🎮" + " Boost Durumu", value: member.premiumSince ? 
           `${moment(member.premiumSince).fromNow()} (${moment(member.premiumSince).format("LL")})` : "Boost yok" },
-        { title: emoji.kbdBot2 + " Bot", value: user.bot ? "Evet" : "Hayır" }
+        { title: "🤖" + " Bot", value: user.bot ? "Evet" : "Hayır" }
       ];
 
       // Draw user info with adjusted layout
@@ -349,22 +348,22 @@ module.exports = {
         if (!presence?.clientStatus) return null;
         const deviceMap = {
           desktop: "🖥️ Masaüstü",
-          mobile: emoji.kbdApi + " Mobil",
-          web: emoji.kbdDiscordLink + " Web"
+          mobile: "🧩" + " Mobil",
+          web: "🔗" + " Web"
         };
         return Object.keys(presence.clientStatus).map(device => deviceMap[device] || device).join(", ");
       }
 
       // Create and send attachment
       const attachment = new AttachmentBuilder(canvas.toBuffer(), { name: `${user.username}_bilgi.png` });
-      await interaction.editReply({ files: [attachment] });
+      await interaction.editReply({ files: [attachment] }).catch(() => {});
 
     } catch (error) {
       console.error("Kullanıcı bilgi komutunda hata:", error);
       await interaction.editReply({
-        content: emoji.carpi + "  Bilgileri işlerken bir hata oluştu",
+        content: "<:carpi:1573710006044590201>" + "  Bilgileri işlerken bir hata oluştu",
         ephemeral: true
-      });
+      }).catch(() => {});
     }
   }
 };

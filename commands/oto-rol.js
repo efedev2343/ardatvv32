@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder, PermissionsBitField } = require("discord.js");
 const db = require("croxydb");
 
@@ -23,10 +22,10 @@ module.exports = {
   run: async (client, interaction) => {
    
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageRoles)) {
-      return interaction.reply({
-        content: emoji.carpi + "  | Rolleri Yönet yetkiniz yok!",
+      return await interaction.reply({
+        content: "<:carpi:1573710006044590201>" + "  | Rolleri Yönet yetkiniz yok!",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
     
@@ -41,11 +40,11 @@ module.exports = {
     const embed = new EmbedBuilder()
       .setColor("Green")
       .setTitle("Oto-Rol Sistemi Başarıyla Ayarlandı!")
-      .setDescription(`${emoji.tik}  | Oto-rol başarıyla ${rol} olarak ayarlandı.\nBot rolü ise ${bot} olarak ayarlandı!`)
+      .setDescription(`<a:onay_2:1572348789304332470>  | Oto-rol başarıyla ${rol} olarak ayarlandı.\nBot rolü ise ${bot} olarak ayarlandı!`)
       .setFooter({
         text: "Yeni gelen üyeler, belirtilen rollerle karşılanacaktır.",
       });
 
-    interaction.reply({ embeds: [embed] });
+    await interaction.reply({ embeds: [embed] }).catch(() => {});
   },
 };

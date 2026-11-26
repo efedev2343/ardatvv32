@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const {
     Client,
     EmbedBuilder,
@@ -25,16 +24,16 @@ const {
   
       // Yetki kontrolü
       if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) {
-        return interaction.reply({
+        return await interaction.reply({
           embeds: [
             new EmbedBuilder()
               .setColor("#e74c3c")
-              .setTitle(emoji.carpi + " Yetkin Yok!")
+              .setTitle("<:carpi:1573710006044590201>" + " Yetkin Yok!")
               .setDescription("Bu komutu kullanmak için `Mesajları Yönet` yetkisine sahip olmalısın.")
               .setFooter({ text: guild.name, iconURL: guild.iconURL({ dynamic: true }) })
           ],
           ephemeral: true,
-        });
+        }).catch(() => {});
       }
   
       const input = interaction.options.getString("sayı");
@@ -42,15 +41,15 @@ const {
   
       // Sayı geçerlilik kontrolü
       if (isNaN(amount) || amount < 1 || amount > 100) {
-        return interaction.reply({
+        return await interaction.reply({
           embeds: [
             new EmbedBuilder()
               .setColor("#f1c40f")
-              .setTitle(emoji.kbdWarn + " Geçersiz Girdi")
+              .setTitle("⚠️" + " Geçersiz Girdi")
               .setDescription("Lütfen **1 ile 100** arasında bir sayı girin.")
           ],
           ephemeral: true,
-        });
+        }).catch(() => {});
       }
   
       // Silme işlemi
@@ -59,11 +58,11 @@ const {
   
         const embed = new EmbedBuilder()
           .setColor("#2ecc71")
-          .setTitle(emoji.kbdCalisma + " Mesajlar Temizlendi!")
+          .setTitle("<:sil:1572349933913112736>" + " Mesajlar Temizlendi!")
           .setDescription(`**${amount}** adet mesaj başarıyla silindi.`)
           .addFields(
-            { name: emoji.kbdUser + " İşlem Yapan", value: `${user.tag}`, inline: true },
-            { name: emoji.kbdNews + " Kanal", value: `<#${channel.id}>`, inline: true },
+            { name: "<:uye:1573466419541180436>" + " İşlem Yapan", value: `${user.tag}`, inline: true },
+            { name: "📰" + " Kanal", value: `<#${channel.id}>`, inline: true },
           )
           .setFooter({ text: guild.name, iconURL: guild.iconURL({ dynamic: true }) })
           .setTimestamp();
@@ -72,7 +71,7 @@ const {
         const confirmation = await interaction.reply({
           embeds: [embed],
           ephemeral: false
-        });
+        }).catch(() => {});
   
         // Embed 5 saniye sonra silinsin
         setTimeout(() => {
@@ -81,16 +80,16 @@ const {
   
       } catch (err) {
         console.error("Silme hatası:", err);
-        return interaction.reply({
+        return await interaction.reply({
           embeds: [
             new EmbedBuilder()
               .setColor("Red")
-              .setTitle(emoji.carpi + " Hata Oluştu!")
+              .setTitle("<:carpi:1573710006044590201>" + " Hata Oluştu!")
               .setDescription("Mesajlar silinirken bir hata meydana geldi.")
               .addFields({ name: "Hata", value: `\`\`\`${err.message}\`\`\`` })
           ],
           ephemeral: true,
-        });
+        }).catch(() => {});
       }
     }
   };

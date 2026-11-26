@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { PermissionsBitField, EmbedBuilder } = require("discord.js");
 const db = require("croxydb");
 
@@ -10,19 +9,19 @@ module.exports = {
 
   run: async (client, interaction) => {
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageChannels)) {
-      return interaction.reply({ 
-        content: emoji.carpi + "  | Bu komutu kullanabilmek için **Kanalları Yönet** yetkisine sahip olmalısın!", 
+      return await interaction.reply({ 
+        content: "<:carpi:1573710006044590201>" + "  | Bu komutu kullanabilmek için **Kanalları Yönet** yetkisine sahip olmalısın!", 
         ephemeral: true 
-      });
+      }).catch(() => {});
     }
 
     const kanalID = db.get(`hgbb_${interaction.guild.id}`);
     
     if (!kanalID) {
-      return interaction.reply({ 
-        content: emoji.kbdWarn + "  | Giriş çıkış sistemi zaten kapalı!", 
+      return await interaction.reply({ 
+        content: "⚠️" + "  | Giriş çıkış sistemi zaten kapalı!", 
         ephemeral: true 
-      });
+      }).catch(() => {});
     }
 
     db.delete(`hgbb_${interaction.guild.id}`);
@@ -30,10 +29,10 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor("Random")
-      .setTitle(emoji.kbdCalisma + " Giriş Çıkış Sistemi Kapatıldı!")
-      .setDescription(`${emoji.tik}  | **${interaction.guild.name}** sunucusunda giriş çıkış mesajları kapatıldı!`)
+      .setTitle("<:dev:1572351739561119744>" + " Giriş Çıkış Sistemi Kapatıldı!")
+      .setDescription(`<a:onay_2:1572348789304332470>  | **${interaction.guild.name}** sunucusunda giriş çıkış mesajları kapatıldı!`)
       .setFooter({ text: "Sistemi tekrar açmak için giriş-çıkış-ayarla komutunu kullanabilirsiniz." });
 
-    interaction.reply({ embeds: [embed] });
+    await interaction.reply({ embeds: [embed] }).catch(() => {});
   }
 };

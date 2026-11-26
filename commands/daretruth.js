@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { Client, EmbedBuilder, PermissionsBitField, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const db = require("croxydb");
 
@@ -8,20 +7,20 @@ module.exports = {
     type: 1,
     run: async (client, interaction) => {
         if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
-            return interaction.reply({ content: emoji.carpi + "  | Bu komutu kullanma yetkiniz yok!", ephemeral: true });
+            return await interaction.reply({ content: "<:carpi:1573710006044590201>" + "  | Bu komutu kullanma yetkiniz yok!", ephemeral: true }).catch(() => {});
         }
 
         const startEmbed = new EmbedBuilder()
-            .setTitle(emoji.kbdOyun + " Doğruluk Cesaret Oyunu " + emoji.kbdOyun)
-            .setDescription("Oyun 10 Saniye İçinde Başlıyor...\n\nNasıl Oynanır?\n• Bu oyunu bilmeyen bence Discord'u kapatıp hava almaya çıksın.\n• Her neyse, katılımcılar aşağıdaki :bell: tepkisine tıklasın.\n\n**Not: Oyunun başlaması için en az iki oyuncu gereklidir.**")
+            .setTitle("<:oyun:1573710158490767503>" + " Doğruluk Cesaret Oyunu " + "<:oyun:1573710158490767503>")
+            .setDescription("Oyun 10 Saniye İçinde Başlıyor...\n\nNasıl Oynanır?\n• Bu oyunu bilmeyen bence Discord'u kapatıp hava almaya çıksın.\n• Her neyse, katılımcılar aşağıdaki <a:bildirim:1573708365920469072> tepkisine tıklasın.\n\n**Not: Oyunun başlaması için en az iki oyuncu gereklidir.**")
             .setColor("Random")
             .setTimestamp();
 
         const startMessage = await interaction.reply({ embeds: [startEmbed], fetchReply: true });
 
-        await startMessage.react(emoji.kbdZil);
+        await startMessage.react("<a:bildirim:1573708365920469072>");
 
-        const filter = (reaction, user) => reaction.emoji.name === emoji.kbdZil && !user.bot;
+        const filter = (reaction, user) => reaction.emoji.name === "bildirim" && !user.bot;
         const collector = startMessage.createReactionCollector({ filter, time: 10000 });
 
         collector.on('end', async collected => {
@@ -29,21 +28,20 @@ module.exports = {
 
             if (players.size < 2) {
                 const notEnoughPlayersEmbed = new EmbedBuilder()
-                    .setTitle(emoji.carpi + "  Yetersiz Katılımcı")
+                    .setTitle("<:carpi:1573710006044590201>" + "  Yetersiz Katılımcı")
                     .setDescription("Bu oyun en az 2 kişi ile oynanabilir.")
                     .setColor("Random")
                     .setTimestamp();
-                return interaction.followUp({ embeds: [notEnoughPlayersEmbed] });
+                return await interaction.followUp({ embeds: [notEnoughPlayersEmbed] }).catch(() => {});
             }
 
             const playerIds = players.map(user => user.id);
 
             const spinningEmbed = new EmbedBuilder()
                 .setTitle("Şişe Çevriliyor...")
-                .setImage("https://i.hizliresim.com/jutmnkv.gif")
                 .setColor("Random")
                 .setTimestamp();
-            await interaction.followUp({ embeds: [spinningEmbed] });
+            await interaction.followUp({ embeds: [spinningEmbed] }).catch(() => {});
 
             setTimeout(async () => {
                 const randomPlayerIndex = Math.floor(Math.random() * playerIds.length);
@@ -70,7 +68,7 @@ module.exports = {
                 const row = new ActionRowBuilder()
                     .addComponents(truthButton, dareButton);
 
-                await interaction.followUp({ embeds: [truthOrDareEmbed], components: [row] });
+                await interaction.followUp({ embeds: [truthOrDareEmbed], components: [row] }).catch(() => {});
             }, 10000);
         });
     }

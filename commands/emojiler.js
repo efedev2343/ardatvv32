@@ -1,4 +1,3 @@
-const emj = require("../emoji.js");
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 
 module.exports = {
@@ -11,15 +10,15 @@ module.exports = {
     const id = interaction.id;
 
     try {
-      await interaction.deferReply();
+      await interaction.deferReply().catch(() => {});
 
       const emojiler = guild.emojis.cache;
 
       if (emojiler.size === 0) {
-        return interaction.editReply({
+        return await interaction.editReply({
           content: "Bu sunucuda hiç özel emoji bulunmamaktadır.",
           ephemeral: true
-        });
+        }).catch(() => {});
       }
 
       // Emojileri türlerine göre ayır
@@ -54,12 +53,12 @@ module.exports = {
       ];
 
       if (allPages.length === 0) {
-        return interaction.editReply({ content: "Gösterilecek emoji bulunamadı.", ephemeral: true });
+        return await interaction.editReply({ content: "Gösterilecek emoji bulunamadı.", ephemeral: true }).catch(() => {});
       }
 
       // Tek sayfa varsa butonsuz gönder
       if (allPages.length === 1) {
-        return interaction.editReply({ embeds: [allPages[0]] });
+        return await interaction.editReply({ embeds: [allPages[0]] }).catch(() => {});
       }
 
       let currentPage = 0;
@@ -69,12 +68,12 @@ module.exports = {
       const buttons = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId(prevId)
-          .setLabel(emj.kbdDiscordLink + " Önceki")
+          .setLabel("<:link:1573709734693961859>" + " Önceki")
           .setStyle(ButtonStyle.Primary)
           .setDisabled(true),
         new ButtonBuilder()
           .setCustomId(nextId)
-          .setLabel("Sonraki " + emj.kbdDiscordLink)
+          .setLabel("Sonraki " + "<:link:1573709734693961859>")
           .setStyle(ButtonStyle.Primary)
       );
 
@@ -130,7 +129,7 @@ module.exports = {
       if (![10062, 40060].includes(err.code)) {
         console.error("Emojiler alınırken bir hata oluştu:", err);
       }
-      const mesaj = emj.carpi + "  | Emojiler alınırken bir hata oluştu.";
+      const mesaj = "<:carpi:1573710006044590201>" + "  | Emojiler alınırken bir hata oluştu.";
       const payload = { content: mesaj, ephemeral: true };
       try {
         if (interaction.deferred || interaction.replied) {

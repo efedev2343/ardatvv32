@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { PermissionsBitField, EmbedBuilder } = require("discord.js");
 const Discord = require('discord.js')
 const db = require("croxydb")
@@ -11,7 +10,7 @@ module.exports = {
     options: [],
   run: async(client, interaction) => {
 
-    if(!interaction.member.permissions.has(PermissionsBitField.Flags.ManageChannels)) return interaction.reply({content: emoji.carpi + "  | Kanalları Yönet Yetkin Yok!", ephemeral: true})
+    if(!interaction.member.permissions.has(PermissionsBitField.Flags.ManageChannels)) return await interaction.reply({content: "<:carpi:1573710006044590201>" + "  | Kanalları Yönet Yetkin Yok!", ephemeral: true}).catch(() => {})
     const row1 = new Discord.ActionRowBuilder()
 
     .addComponents(
@@ -51,7 +50,7 @@ module.exports = {
           inline: false
         },
       ]);
-    interaction.reply({ embeds: [embed], components: [row1] })
+    await interaction.reply({ embeds: [embed], components: [row1] }).catch(() => {})
 }
 
 };

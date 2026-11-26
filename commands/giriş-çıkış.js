@@ -1,7 +1,5 @@
-const emoji = require("../emoji.js");
-const { PermissionsBitField } = require("discord.js");
-const db = require("croxydb")
-const { EmbedBuilder } = require("discord.js");
+const { PermissionsBitField, EmbedBuilder } = require("discord.js");
+const db = require("croxydb");
 
 module.exports = {
   name: "giriş-çıkış",
@@ -10,14 +8,14 @@ module.exports = {
   options: [
     {
       name: "giriskanal",
-      description: "Giriş çıkış kanalını ayarlarsın!",
+      description: "Üyelerin giriş mesajının atılacağı kanalı seçin!",
       type: 7,
       required: true,
       channel_types: [0],
     },
     {
       name: "cikiskanal",
-      description: "Giriş çıkış kanalını ayarlarsın!",
+      description: "Üyelerin çıkış mesajının atılacağı kanalı seçin!",
       type: 7,
       required: true,
       channel_types: [0],
@@ -26,19 +24,32 @@ module.exports = {
 
   run: async (client, interaction) => {
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageChannels))
-      return interaction.reply({ content: emoji.carpi + "  | Kanalları Yönet Yetkin Yok!", ephemeral: true });
+      return await interaction.reply({
+        content: "<:carpi:1573710006044590201>  | Kanalları Yönet Yetkin Yok!",
+        ephemeral: true
+      }).catch(() => {});
 
-    const kanal2 = interaction.options.getChannel("giriskanal");
-    db.set(`hgbb_${interaction.guild.id}`, { channel: kanal2.id });
+    const girisKanal = interaction.options.getChannel("giriskanal");
+    const cikisKanal = interaction.options.getChannel("cikiskanal");
 
-    const kanal3 = interaction.options.getChannel("cikiskanal");
-    db.set(`hgbb1_${interaction.guild.id}`, { channel: kanal3.id });
+    // Düz ID string olarak kaydet - kanalIdAl() fonksiyonu bu formatı destekler
+    db.set(`hgbb_${interaction.guild.id}`, girisKanal.id);
+    db.set(`hgbb1_${interaction.guild.id}`, cikisKanal.id);
 
     const embed = new EmbedBuilder()
-      .setColor("Random")
-      .setDescription(`${emoji.tik}  | Hoşgeldin kanalı <#${kanal2.id}> Görüşürüz kanalı <#${kanal3.id}> olarak ayarlandı!`)
-      .setImage("https://i.imgur.com/43jv10x.gif")
+      .setColor("#5865F2")
+      .setTitle("<a:onay_2:1572348789304332470> Giriş Çıkış Sistemi Kuruldu!")
+      .setDescription(
+        `Giriş çıkış sistemi başarıyla ayarlandı!\n\n` +
+        `🟢 **Giriş Kanalı:** <#${girisKanal.id}>\n` +
+        `🔴 **Çıkış Kanalı:** <#${cikisKanal.id}>\n\n` +
+        `> Üyeler sunucuya katıldığında veya ayrıldığında ilgili kanala canvafy kartı gönderilecek!\n` +
+        `> Mesajı özelleştirmek için \`/giriş-çıkış-mesaj\` komutunu kullanabilirsin.`
+      )
+      .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
+      .setFooter({ text: `${interaction.guild.name} • Giriş Çıkış Sistemi`, iconURL: interaction.guild.iconURL({ dynamic: true }) })
+      .setTimestamp();
 
-    interaction.reply({ embeds: [embed] });
+    await interaction.reply({ embeds: [embed] }).catch(() => {});
   },
 };

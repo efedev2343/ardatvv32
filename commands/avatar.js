@@ -1,6 +1,5 @@
 const { EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const config = require("../config.json");
-const emoji = require("../emoji.js");
 
 module.exports = {
     name: "avatar",
@@ -74,7 +73,7 @@ module.exports = {
                     embeds: [embed],
                     components: [buttonsRow, selectRow],
                     fetchReply: true
-                });
+                }).catch(() => {});
             } catch (error) {
                 if (![10062, 40060].includes(error.code)) {
                     console.error('Avatar reply hata:', error);
@@ -97,7 +96,7 @@ module.exports = {
 
                     if (i.user.id !== interaction.user.id) {
                         await i.reply({
-                            content: `${emoji.carpi} Bu menüyü sadece komutu kullanan kişi kullanabilir!`,
+                            content: `<:carpi:1573710006044590201> Bu menüyü sadece komutu kullanan kişi kullanabilir!`,
                             ephemeral: true
                         }).catch(() => {});
                         return;

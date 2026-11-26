@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { PermissionsBitField, EmbedBuilder } = require("discord.js");
 const db = require("croxydb");
 
@@ -18,20 +17,20 @@ module.exports = {
   run: async (client, interaction) => {
     // Yetki kontrolü
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageChannels)) {
-      return interaction.reply({
-        content: emoji.carpi + "  | Kanalları Yönet Yetkin Yok!",
+      return await interaction.reply({
+        content: "<:carpi:1573710006044590201>" + "  | Kanalları Yönet Yetkin Yok!",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
     const kanal = interaction.options.getChannel("kanal");
 
     // Kanal metin kanalı mı kontrol et
     if (kanal.type !== 0) {
-      return interaction.reply({
-        content: emoji.carpi + "  | Lütfen bir metin kanalı seçin!",
+      return await interaction.reply({
+        content: "<:carpi:1573710006044590201>" + "  | Lütfen bir metin kanalı seçin!",
         ephemeral: true,
-      });
+      }).catch(() => {});
     }
 
     // Kanalı veritabanına kaydet
@@ -39,8 +38,8 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor("Random")
-      .setDescription(`${emoji.tik}  | <#${kanal.id}> kanalında sadece resim ve GIF paylaşımlarına izin verilecek, diğer içerikler silinecek!`);
+      .setDescription(`<a:onay_2:1572348789304332470>  | <#${kanal.id}> kanalında sadece resim ve GIF paylaşımlarına izin verilecek, diğer içerikler silinecek!`);
 
-    interaction.reply({ embeds: [embed] });
+    await interaction.reply({ embeds: [embed] }).catch(() => {});
   },
 };

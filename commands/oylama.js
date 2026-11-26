@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder, PermissionsBitField, ActionRowBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle } = require("discord.js");
 const db = require("croxydb");
 
@@ -17,14 +16,14 @@ module.exports = {
   run: async (client, interaction) => {
     
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageNicknames)) {
-      return interaction.reply({ content: emoji.carpi + "  | Yetkiniz yok!", ephemeral: true });
+      return interaction.reply({ content: "<:carpi:1573710006044590201>" + "  | Yetkiniz yok!", ephemeral: true }).catch(() => {});
     }
 
    
     const süre = interaction.options.getString('süre');
     const süreMs = parseDuration(süre);
     if (!süreMs) {
-      return interaction.reply({ content: emoji.carpi + "  | Geçersiz süre formatı! Lütfen doğru bir süre girin (örneğin: 1m, 1h, 1d).", ephemeral: true });
+      return interaction.reply({ content: "<:carpi:1573710006044590201>" + "  | Geçersiz süre formatı! Lütfen doğru bir süre girin (örneğin: 1m, 1h, 1d).", ephemeral: true }).catch(() => {});
     }
 
     const modal = new ModalBuilder()
@@ -39,7 +38,7 @@ module.exports = {
 
     const firstActionRow = new ActionRowBuilder().addComponents(oylamaMetni);
     modal.addComponents(firstActionRow);
-    await interaction.showModal(modal);
+    interaction.showModal(modal).catch(() => {});
 
     const filter = i => i.customId === 'oylamaModal' && i.user.id === interaction.user.id;
     interaction.awaitModalSubmit({ filter, time: 60000 })
@@ -51,12 +50,12 @@ module.exports = {
             new ButtonBuilder()
               .setStyle(ButtonStyle.Success)
               .setLabel("(0) Evet")
-              .setEmoji(emoji.tik)
+              .setEmoji("<a:onay_2:1572348789304332470>")
               .setCustomId("evetoylama"),
             new ButtonBuilder()
               .setStyle(ButtonStyle.Danger)
               .setLabel("(0) Hayır")
-              .setEmoji(emoji.carpi)
+              .setEmoji("<:carpi:1573710006044590201>")
               .setCustomId("hayıroylama")
           );
 
@@ -67,7 +66,6 @@ module.exports = {
             { name: 'Evet Oy ver', value: `> Evet oyu vermek için **Evet** butonuna tıklayın.`, inline: false },
             { name: 'Hayır Oy ver', value: `> Hayır oyu vermek için **Hayır** butonuna tıklayın.`, inline: false }
           )
-          .setImage("https://c.tenor.com/4BZURP8cynMAAAAC/demon-lord-rimuru.gif")
           .setColor("Random");
 
        
@@ -131,16 +129,16 @@ module.exports = {
               new ButtonBuilder()
                 .setStyle(ButtonStyle.Success)
                 .setLabel(`(${oylamaData.evet}) Evet`)
-                .setEmoji(emoji.tik)
+                .setEmoji("<a:onay_2:1572348789304332470>")
                 .setCustomId("evetoylama"),
               new ButtonBuilder()
                 .setStyle(ButtonStyle.Danger)
                 .setLabel(`(${oylamaData.hayir}) Hayır`)
-                .setEmoji(emoji.carpi)
+                .setEmoji("<:carpi:1573710006044590201>")
                 .setCustomId("hayıroylama")
             );
 
-          await i.update({ components: [newRow] });
+          i.update({ components: [newRow] }).catch(() => {});
         });
 
         collector.on('end', collected => {
@@ -149,7 +147,7 @@ module.exports = {
       })
       .catch(err => {
         console.error('Modal gönderimi zaman aşımına uğradı veya başarısız oldu:', err);
-        interaction.followUp({ content: emoji.carpi + "  | Mesaj yazma işlemi sırasında bir hata oluştu veya işlem zaman aşımına uğradı.", ephemeral: true });
+        interaction.followUp({ content: "<:carpi:1573710006044590201>" + "  | Mesaj yazma işlemi sırasında bir hata oluştu veya işlem zaman aşımına uğradı.", ephemeral: true }).catch(() => {});
       });
   },
 };

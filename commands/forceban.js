@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { PermissionsBitField } = require("discord.js");
 const { EmbedBuilder } = require("discord.js");
 const db = require("croxydb");
@@ -24,7 +23,7 @@ module.exports = {
 
   run: async (client, interaction) => {
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.BanMembers)) {
-      return interaction.reply({ content: emoji.carpi + "  | Üyeleri Yasakla Yetkin Yok!", ephemeral: true });
+      return await interaction.reply({ content: "<:carpi:1573710006044590201>" + "  | Üyeleri Yasakla Yetkin Yok!", ephemeral: true }).catch(() => {});
     }
 
     const id = interaction.options.getString("id");
@@ -35,43 +34,24 @@ module.exports = {
 
       const embed = new EmbedBuilder()
         .setColor("Random")
-        .setDescription(`${id} ${emoji.tik}  | ID'li kullanıcı başarıyla yasaklandı!\n**Sebep:** ${sebep}`);
-      interaction.reply({ embeds: [embed] });
+        .setDescription(`${id} <a:onay_2:1572348789304332470>  | ID'li kullanıcı başarıyla yasaklandı!\n**Sebep:** ${sebep}`);
+      await interaction.reply({ embeds: [embed] }).catch(() => {});
 
-      // Modlog kanalına mesaj gönderme
-      try {
-        const modLogChannelId = db.get(`modlogK_${interaction.guild.id}`);
-        if (modLogChannelId) {
-          const modLogChannel = client.channels.cache.get(modLogChannelId);
-          if (modLogChannel) {
-            const logEmbed = new EmbedBuilder()
-              .setTitle(emoji.carpi + ' Kullanıcı Yasaklandı')
-              .addFields(
-                { name: 'Yasaklanan Kullanıcı ID', value: `${id}` },
-                { name: 'Yasaklayan Yetkili', value: `${interaction.user}` },
-                { name: 'Sebep', value: sebep }
-              )
-              .setTimestamp();
-
-            modLogChannel.send({ embeds: [logEmbed] });
-          }
-        }
-      } catch (error) {
-        console.error('Modlog gönderiminde hata:', error);
-      }
+      // Ban logu artık index.js'teki GuildBanAdd handler'ından
+      // /log-kur -> ceza-log_ kanalına gönderiliyor. Burada tekrar gönderilmiyor.
 
     } catch (error) {
-      let errorMessage = emoji.carpi + "  | Kullanıcı yasaklanırken bir hata oluştu!";
+      let errorMessage = "<:carpi:1573710006044590201>" + "  | Kullanıcı yasaklanırken bir hata oluştu!";
       if (error.code === 50013) {
-        errorMessage = emoji.carpi + "  | Kullanıcıyı yasaklamak için yeterli yetkim yok!";
+        errorMessage = "<:carpi:1573710006044590201>" + "  | Kullanıcıyı yasaklamak için yeterli yetkim yok!";
       } else if (error.code === 10013) {
-        errorMessage = emoji.carpi + "  | Geçersiz kullanıcı ID'si!";
+        errorMessage = "<:carpi:1573710006044590201>" + "  | Geçersiz kullanıcı ID'si!";
       }
 
       const errorEmbed = new EmbedBuilder()
         .setColor("Red")
         .setDescription(errorMessage);
-      interaction.reply({ embeds: [errorEmbed], ephemeral: true });
+      await interaction.reply({ embeds: [errorEmbed], ephemeral: true }).catch(() => {});
     }
   }
 };

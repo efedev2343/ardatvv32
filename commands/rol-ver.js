@@ -1,4 +1,3 @@
-const emoji = require("../emoji.js");
 const { EmbedBuilder, PermissionsBitField } = require("discord.js");
 const db = require("croxydb");
 
@@ -24,7 +23,7 @@ module.exports = {
 
         // Kullanıcının "Rolleri Yönet" yetkisi olup olmadığını kontrol ediyoruz
         if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageRoles)) {
-            return interaction.reply({ content: emoji.carpi + "  | Rolleri Yönet Yetkiniz Yok!", ephemeral: true });
+            return await interaction.reply({ content: "<:carpi:1573710006044590201>" + "  | Rolleri Yönet Yetkiniz Yok!", ephemeral: true }).catch(() => {});
         }
 
         const rol = interaction.options.getRole('rol');
@@ -32,7 +31,7 @@ module.exports = {
 
         // Eğer kullanıcı veya rol geçerli değilse hata mesajı veriyoruz
         if (!rol || !user) {
-            return interaction.reply({ content: emoji.carpi + "  | Geçerli bir kullanıcı veya rol seçin!", ephemeral: true });
+            return await interaction.reply({ content: "<:carpi:1573710006044590201>" + "  | Geçerli bir kullanıcı veya rol seçin!", ephemeral: true }).catch(() => {});
         }
 
         const botRole = interaction.guild.members.cache.get(client.user.id).roles.highest;
@@ -41,9 +40,9 @@ module.exports = {
         if (rol.position >= botRole.position) {
             const embed = new EmbedBuilder()
                 .setColor("Red")
-                .setDescription(emoji.carpi + "  | Bunu yapmak için rolüm yetersiz. Rolümü daha yukarı taşır mısın? " + emoji.kbdUser + emoji.kbdUser);
+                .setDescription("<:carpi:1573710006044590201>" + "  | Bunu yapmak için rolüm yetersiz. Rolümü daha yukarı taşır mısın? " + "<:uye:1573466419541180436>" + "<:uye:1573466419541180436>");
 
-            return interaction.reply({ embeds: [embed], ephemeral: true });
+            return await interaction.reply({ embeds: [embed], ephemeral: true }).catch(() => {});
         }
 
         try {
@@ -51,17 +50,17 @@ module.exports = {
             await user.roles.add(rol);
             const embed = new EmbedBuilder()
                 .setColor("Green")
-                .setDescription(`${emoji.tik}  | Başarıyla ${user} kullanıcısına **${rol.name}** rolü verildi!`);
+                .setDescription(`<a:onay_2:1572348789304332470>  | Başarıyla ${user} kullanıcısına **${rol.name}** rolü verildi!`);
 
-            interaction.reply({ embeds: [embed] });
+            await interaction.reply({ embeds: [embed] }).catch(() => {});
 
         } catch (error) {
             console.error('Rol verme sırasında bir hata oluştu:', error);
             const embed = new EmbedBuilder()
                 .setColor("Red")
-                .setDescription(emoji.carpi + "  | Rol verme sırasında bir hata oluştu. Lütfen tekrar deneyin veya botun yetkilerini kontrol edin.");
+                .setDescription("<:carpi:1573710006044590201>" + "  | Rol verme sırasında bir hata oluştu. Lütfen tekrar deneyin veya botun yetkilerini kontrol edin.");
 
-            interaction.reply({ embeds: [embed], ephemeral: true });
+            await interaction.reply({ embeds: [embed], ephemeral: true }).catch(() => {});
         }
     },
 };
